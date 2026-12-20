@@ -261,6 +261,13 @@
                         <option value="TU & Keuangan">TU & Keuangan</option>
                         <option value="Tender & e-Katalog">Tender & e-Katalog</option>
                     </select>
+                    <button type="button" onclick="downloadTaskCsvTemplate()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Template CSV</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-xl cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i><span>Restore Tugas</span>
+                        <input type="file" id="restore-tasks-file" accept=".csv,.json" onchange="handleRestoreTasksFile(event)" class="hidden">
+                    </label>
                     <button onclick="openNewTaskModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer">
                         <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Tugas</span>
                     </button>
@@ -670,7 +677,6 @@
         const CUSTOM_FB_CONFIG_KEY = 'kftd_sorong_custom_fb_config';
         const ACTIVE_USER_KEY = 'kftd_sorong_active_user_id';
 
-        // Konfigurasi Firebase ditanamkan agar perangkat baru langsung Online Real-Time
         const DEFAULT_FB_CONFIG = {
             apiKey: "AIzaSyDcvogvHmqyO7VFDr_2cBPr0oTHkOSbYss",
             authDomain: "kftd-sorong-hub-72b6f.firebaseapp.com",
@@ -681,17 +687,15 @@
             measurementId: "G-CL24DLDBV8"
         };
 
-        // Daftar anggota tetap disimpan untuk pilihan identitas akun & PIC
         const defaultMembers = [
             { id: 'M1', name: 'Ihsan', role: 'Branch Manager (BM)', initials: 'IH', color: 'bg-sky-700' },
-            { id: 'M2', name: 'Wardah', role: 'Kepala Tata Usaha (KTU)', initials: 'IW', color: 'bg-emerald-600' },
-            { id: 'M3', name: 'Alif', role: 'Kepala Gudang & Logistik', initials: 'YK', color: 'bg-teal-600' },
-            { id: 'M4', name: 'Eko', role: 'Salesman RS & Apotek', initials: 'DP', color: 'bg-amber-500' },
-            { id: 'M5', name: 'Hapsa', role: 'Inkaso & Admin Faktur', initials: 'RR', color: 'bg-indigo-600' },
-            { id: 'M6', name: 'Sofie', role: 'Apoteker Penanggung Jawab (APJ)', initials: 'SN', color: 'bg-rose-600' }
+            { id: 'M2', name: 'Wardah', role: 'Kepala Tata Usaha (KTU)', initials: 'WA', color: 'bg-emerald-600' },
+            { id: 'M3', name: 'Alif', role: 'Kepala Gudang & Logistik', initials: 'AL', color: 'bg-teal-600' },
+            { id: 'M4', name: 'Eko', role: 'Salesman RS & Apotek', initials: 'EK', color: 'bg-amber-500' },
+            { id: 'M5', name: 'Hapsa', role: 'Inkaso & Admin Faktur', initials: 'HA', color: 'bg-indigo-600' },
+            { id: 'M6', name: 'Sofie', role: 'Apoteker Penanggung Jawab (APJ)', initials: 'SO', color: 'bg-rose-600' }
         ];
 
-        // Seluruh data simulasi dikosongkan
         const defaultChats = [];
         const defaultAnnouncements = [];
         const defaultSchedules = [];
@@ -997,8 +1001,88 @@
             }).join('');
         }
         window.exportReportCSV = function() {
-            const csv = [['Judul', 'PIC', 'Kategori', 'Deadline', 'Status', 'SLA', 'Progres'], ...appState.tasks.map(t => [`"${t.title}"`, t.pic, t.tag, t.deadline, t.status, t.sla, t.progress])].map(r => r.join(',')).join('\n');
+            const csv = [['id', 'title', 'pic', 'tag', 'deadline', 'status', 'sla', 'progress'], ...appState.tasks.map(t => [t.id, t.title, t.pic, t.tag, t.deadline, t.status, t.sla, t.progress])]
+                .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'laporan_kftd_sorong.csv'; a.click(); showToast('Laporan CSV diunduh!');
+        };
+        window.downloadTaskCsvTemplate = function() {
+            const header = ['id', 'title', 'pic', 'tag', 'deadline', 'status', 'sla', 'progress'];
+            const sample = [
+                ['TSK-101', 'Pengiriman Cold Chain RSUD Aimas', 'Alif', 'Gudang & Logistik', '2026-12-22', 'In Progress', 'KUNING', '50'],
+                ['TSK-102', 'Rekap Inkaso Apotek Sorong', 'Hapsa', 'TU & Keuangan', '2026-12-23', 'To Do', 'MERAH', '0']
+            ];
+            const csv = [header, ...sample].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'template_tugas_kftd_sorong.csv';
+            a.click();
+            showToast('Template CSV tugas diunduh.');
+        };
+        function parseCsvLine(line) {
+            const out = [];
+            let cur = '', inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+                    else inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    out.push(cur.trim()); cur = '';
+                } else cur += ch;
+            }
+            out.push(cur.trim());
+            return out;
+        }
+        window.handleRestoreTasksFile = async function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                let rows = [];
+                if (file.name.toLowerCase().endsWith('.json')) {
+                    const parsed = JSON.parse(text);
+                    rows = Array.isArray(parsed) ? parsed : (parsed.tasks || []);
+                } else {
+                    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    if (lines.length < 2) { showToast('File CSV kosong.'); return; }
+                    const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+                    rows = lines.slice(1).map(line => {
+                        const vals = parseCsvLine(line);
+                        const obj = {};
+                        headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ''; });
+                        return obj;
+                    });
+                }
+                const validStatuses = ['To Do', 'In Progress', 'Review', 'Done'];
+                const validTags = ['Sales & Marketing', 'Gudang & Logistik', 'TU & Keuangan', 'Tender & e-Katalog'];
+                const validSla = ['HIJAU', 'KUNING', 'MERAH'];
+                let count = 0;
+                for (let i = 0; i < rows.length; i++) {
+                    const r = rows[i];
+                    const title = String(r.title || r.nama || '').trim();
+                    if (!title) continue;
+                    const progress = Math.max(0, Math.min(100, Number(r.progress ?? 0) || 0));
+                    const status = progress === 100 ? 'Done' : (validStatuses.includes(r.status) ? r.status : 'To Do');
+                    const slaRaw = String(r.sla || 'HIJAU').toUpperCase();
+                    const taskId = String(r.id || '').trim() || `TSK-${Date.now()}-${i}`;
+                    await dbSaveDoc('tasks', taskId, {
+                        title,
+                        pic: String(r.pic || getActiveUser().name).trim(),
+                        tag: validTags.includes(r.tag) ? r.tag : 'Sales & Marketing',
+                        deadline: String(r.deadline || new Date().toISOString().slice(0, 10)).trim(),
+                        status,
+                        sla: validSla.includes(slaRaw) ? slaRaw : 'HIJAU',
+                        progress,
+                        createdAt: Date.now() + i
+                    });
+                    count++;
+                }
+                showToast(count ? `${count} tugas berhasil di-restore & disinkronkan!` : 'Tidak ada baris tugas valid ditemukan.');
+            } catch (err) {
+                showToast('Gagal membaca file restore (cek format CSV/JSON).');
+            } finally {
+                event.target.value = '';
+            }
         };
         window.closeModal = id => document.getElementById(id).classList.add('hidden');
         window.openCloudConfigModal = () => { const el = document.getElementById('custom-firebase-json'); if (el) el.value = localStorage.getItem(CUSTOM_FB_CONFIG_KEY) || ''; document.getElementById('modal-cloud-config').classList.remove('hidden'); lucide.createIcons(); };
