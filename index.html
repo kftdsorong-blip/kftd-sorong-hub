@@ -74,11 +74,6 @@
                         Masuk ke Workspace
                     </button>
                 </form>
-
-                <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
-                    <span>PIN awal Ihsan (BM): <strong class="font-mono text-slate-700">1111</strong></span>
-                    <span>Anggota lain: <strong class="font-mono text-slate-700">2222–6666</strong></span>
-                </div>
             </div>
         </div>
     </div>
@@ -847,7 +842,6 @@
             showToast('Sesi dikunci.');
         };
 
-        // RBAC: Hanya Ihsan (Branch Manager) yang boleh menghapus data termasuk pengumuman
         function isBranchManager() {
             const u = getActiveUser();
             return u?.id === 'M1' || /branch manager/i.test(u?.role || '');
