@@ -76,6 +76,12 @@
                         <i data-lucide="user-check" class="w-3.5 h-3.5 text-sky-600 absolute right-2.5 top-2 pointer-events-none"></i>
                     </div>
 
+                    <a href="./penjualan.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs rounded-full shadow-xs transition-all">
+                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Dashboard Penjualan</span>
+                        <span class="sm:hidden">Sales</span>
+                    </a>
+
                     <button onclick="copyDailyWaSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs rounded-full shadow-xs transition-all cursor-pointer">
                         <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                         <span class="hidden sm:inline">Salin Laporan WA</span>
@@ -182,7 +188,7 @@
                     <div class="flex items-center justify-between mb-3">
                         <div>
                             <h2 class="text-base font-extrabold text-slate-900">Pengumuman</h2>
-                            <p class="text-[11px] text-slate-400">Diskusi & arahan resmi cabang Sorong</p>
+                            <p class="text-[11px] text-slate-400">Diskusi & arahan resmi cabang Sorong (permanen, tidak dapat dihapus)</p>
                         </div>
                         <button onclick="openNewAnnouncementModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#ea580c] border border-orange-200 font-bold text-xs rounded-xl transition-colors cursor-pointer">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Buat</span>
@@ -324,7 +330,7 @@
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900">Papan Pengumuman & Arahan</h2>
-                        <p class="text-[11px] text-slate-500">Klik pengumuman untuk membaca & membalas diskusi thread</p>
+                        <p class="text-[11px] text-slate-500">Klik pengumuman untuk membaca & membalas diskusi thread (permanen, tidak dapat dihapus)</p>
                     </div>
                     <button onclick="openNewAnnouncementModal()" class="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs rounded-xl cursor-pointer">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i> Buat Pengumuman
@@ -658,7 +664,7 @@
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="seedInitialDataToCloud()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl cursor-pointer">Kosongkan Data Lokal</button>
+                    <button type="button" id="btn-reset-local-data" onclick="seedInitialDataToCloud()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl cursor-pointer">Kosongkan Data Lokal</button>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3 py-2 text-slate-600 hover:bg-slate-100 font-bold rounded-xl cursor-pointer">Mode Default</button>
                         <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-xs cursor-pointer">Simpan & Hubungkan</button>
@@ -720,6 +726,21 @@
             return [];
         }
         function getActiveUser() { return appState.members.find(m => m.id === activeUserId) || appState.members[0] || defaultMembers[0]; }
+
+        // RBAC: Hanya Ihsan (Branch Manager) yang boleh menghapus; pengumuman yang sudah dirilis tidak dapat dihapus
+        function isBranchManager() {
+            const u = getActiveUser();
+            return u?.id === 'M1' || /branch manager/i.test(u?.role || '');
+        }
+        function canDelete(colName = 'general') {
+            if (colName === 'announcements') return false;
+            return isBranchManager();
+        }
+        function syncDeletePermissionsUI() {
+            const resetBtn = document.getElementById('btn-reset-local-data');
+            if (resetBtn) resetBtn.classList.toggle('hidden', !isBranchManager());
+        }
+
         function getWorkspaceId() {
             const urlWs = new URLSearchParams(window.location.search).get('ws');
             if (urlWs) return urlWs.trim();
@@ -853,6 +874,10 @@
             }
         }
         async function seedInitialDataToCloud(silent = false) {
+            if (!isBranchManager()) {
+                showToast('Akses ditolak: hanya Ihsan (Branch Manager) yang dapat mengosongkan data.');
+                return;
+            }
             appState = { activeTeam: 'Operasional & Distribusi Sorong', members: [...defaultMembers], chats: [], announcements: [], schedules: [], tasks: [], questions: [], documents: [], kpis: [], coldchain: [], shipments: [], neared: [] };
             saveLocalFallback();
             renderAll();
@@ -865,11 +890,18 @@
             else { const i = appState[colName].findIndex(x => x.id === docId); if (i >= 0) appState[colName][i] = { ...appState[colName][i], ...data }; else appState[colName].push({ id: docId, ...data }); saveLocalFallback(); renderAll(); }
         }
         async function dbRemoveDoc(colName, docId) {
+            if (!canDelete(colName)) {
+                showToast(colName === 'announcements'
+                    ? 'Pengumuman yang sudah dirilis tidak dapat dihapus.'
+                    : 'Akses ditolak: hanya Ihsan (Branch Manager) yang dapat menghapus data.');
+                return;
+            }
             if (isCloudConnected && db && auth?.currentUser) await deleteDoc(doc(db, 'artifacts', getWorkspaceId(), 'public', 'data', colName, docId));
             else { appState[colName] = appState[colName].filter(x => x.id !== docId); saveLocalFallback(); renderAll(); }
         }
         function renderAll() {
             document.getElementById('badge-total-tasks').textContent = appState.tasks.length;
+            syncDeletePermissionsUI();
             renderUserSwitcher(); renderMembersHeader(); renderSmartReminder(); renderKpiSection(); renderChatCard();
             renderAnnouncementsCard(); renderSchedulesCard(); renderTasksCard(); renderQuestionsCard(); renderDocsCard();
             renderKanbanBoard(); renderFarmasiSection(); renderLeaderboard(); lucide.createIcons();
@@ -991,7 +1023,7 @@
             const cc = document.getElementById('coldchain-list'), sh = document.getElementById('shipments-list'), ne = document.getElementById('neared-list');
             if (cc) cc.innerHTML = (appState.coldchain || []).length ? (appState.coldchain || []).map(c => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between text-xs"><div><div class="font-extrabold">${escapeHtml(c.unit)}</div><div class="text-[10px] text-slate-500">${escapeHtml(c.pic)} • ${escapeHtml(c.time)}</div></div><span class="px-2.5 py-1 rounded-full font-extrabold ${c.temp >= 2 && c.temp <= 8 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escapeHtml(c.temp)}°C</span></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-4">Belum ada log suhu.</p>`;
             if (sh) sh.innerHTML = (appState.shipments || []).length ? (appState.shipments || []).map(s => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between text-xs"><div><div class="font-extrabold">${escapeHtml(s.route)}</div><div class="text-[10px] text-slate-500">PIC: ${escapeHtml(s.pic)} • ${escapeHtml(s.time)}</div></div><span class="px-2.5 py-1 rounded-full font-extrabold bg-sky-100 text-sky-800">${escapeHtml(s.status)}</span></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-4">Belum ada data ekspedisi.</p>`;
-            if (ne) ne.innerHTML = (appState.neared || []).length ? (appState.neared || []).map(n => `<div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 flex justify-between text-xs"><div><div class="font-extrabold">${escapeHtml(n.item)}</div><div class="text-[11px] font-semibold text-amber-900">${escapeHtml(n.batch)} • ${escapeHtml(n.qty)} Box</div></div><button onclick="deleteNearEd('${escapeHtml(n.id)}')" class="text-slate-400 hover:text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`).join('') : `<p class="text-xs text-slate-400 col-span-full text-center py-4">Belum ada item Near-ED.</p>`;
+            if (ne) ne.innerHTML = (appState.neared || []).length ? (appState.neared || []).map(n => `<div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 flex justify-between text-xs"><div><div class="font-extrabold">${escapeHtml(n.item)}</div><div class="text-[11px] font-semibold text-amber-900">${escapeHtml(n.batch)} • ${escapeHtml(n.qty)} Box</div></div>${canDelete('neared') ? `<button onclick="deleteNearEd('${escapeHtml(n.id)}')" class="text-slate-400 hover:text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}</div>`).join('') : `<p class="text-xs text-slate-400 col-span-full text-center py-4">Belum ada item Near-ED.</p>`;
         }
         window.handleAddColdChain = async e => { e.preventDefault(); await dbSaveDoc('coldchain', 'CC-' + Date.now(), { unit: document.getElementById('cc-unit').value, temp: Number(document.getElementById('cc-temp').value), time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIT', pic: getActiveUser().name, createdAt: Date.now() }); e.target.reset(); showToast('Suhu Cold Chain dicatat!'); };
         window.handleAddShipment = async e => { e.preventDefault(); await dbSaveDoc('shipments', 'SHP-' + Date.now(), { route: document.getElementById('ship-route').value, status: document.getElementById('ship-status').value, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIT', pic: getActiveUser().name, createdAt: Date.now() }); e.target.reset(); showToast('Status ekspedisi diperbarui!'); };
@@ -1006,7 +1038,8 @@
         }
         window.exportReportCSV = function() {
             const csv = [['id', 'title', 'pic', 'tag', 'deadline', 'status', 'sla', 'progress'], ...appState.tasks.map(t => [t.id, t.title, t.pic, t.tag, t.deadline, t.status, t.sla, t.progress])]
-                .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+                .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('
+');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'laporan_kftd_sorong.csv'; a.click(); showToast('Laporan CSV diunduh!');
         };
         window.downloadTaskCsvTemplate = function() {
@@ -1015,7 +1048,8 @@
                 ['TSK-101', 'Pengiriman Cold Chain RSUD Aimas', 'Alif', 'Gudang & Logistik', '2026-12-22', 'In Progress', 'KUNING', '50'],
                 ['TSK-102', 'Rekap Inkaso Apotek Sorong', 'Hapsa', 'TU & Keuangan', '2026-12-23', 'To Do', 'MERAH', '0']
             ];
-            const csv = [header, ...sample].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const csv = [header, ...sample].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('
+');
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
             a.download = 'template_tugas_kftd_sorong.csv';
@@ -1089,7 +1123,7 @@
             }
         };
         window.closeModal = id => document.getElementById(id).classList.add('hidden');
-        window.openCloudConfigModal = () => { const el = document.getElementById('custom-firebase-json'); if (el) el.value = localStorage.getItem(CUSTOM_FB_CONFIG_KEY) || ''; document.getElementById('modal-cloud-config').classList.remove('hidden'); lucide.createIcons(); };
+        window.openCloudConfigModal = () => { const el = document.getElementById('custom-firebase-json'); if (el) el.value = localStorage.getItem(CUSTOM_FB_CONFIG_KEY) || ''; syncDeletePermissionsUI(); document.getElementById('modal-cloud-config').classList.remove('hidden'); lucide.createIcons(); };
         globalThis.openCloudConfigModal = window.openCloudConfigModal;
         window.saveCustomFirebaseConfig = async () => {
             const r = (document.getElementById('custom-firebase-json')?.value || '').trim();
@@ -1121,7 +1155,7 @@
 
             document.getElementById('announcement-modal-body').innerHTML = `
                 <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(a.title)}</h3>
-                <p class="text-[11px] text-slate-500">Oleh ${escapeHtml(a.author)} • ${escapeHtml(a.date)}</p>
+                <p class="text-[11px] text-slate-500">Oleh ${escapeHtml(a.author)} • ${escapeHtml(a.date)} • <span class="font-semibold text-amber-700">Permanen (tidak dapat dihapus)</span></p>
                 <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 text-xs text-slate-800 whitespace-pre-line">${escapeHtml(a.content)}</div>
                 <div class="space-y-2 pt-2 border-t border-slate-100">
                     <div class="text-[11px] font-extrabold text-slate-700">Balasan Thread (${comments.length})</div>
@@ -1162,7 +1196,7 @@
         window.openNewScheduleModal = () => document.getElementById('modal-schedule').classList.remove('hidden');
         window.handleAddSchedule = async e => { e.preventDefault(); await dbSaveDoc('schedules', 'SCH-' + Date.now(), { title: document.getElementById('sched-title').value, dateLabel: document.getElementById('sched-date').value, time: document.getElementById('sched-time').value, category: document.getElementById('sched-cat').value, createdAt: Date.now() }); closeModal('modal-schedule'); showToast('Jadwal ditambahkan!'); };
         window.openNewTaskModal = () => { document.getElementById('task-pic').innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join(''); document.getElementById('task-edit-id').value = ''; document.getElementById('btn-delete-task').classList.add('hidden'); document.getElementById('modal-task').classList.remove('hidden'); };
-        window.openEditTaskModal = id => { const t = appState.tasks.find(x => x.id === id); if (!t) return; document.getElementById('task-pic').innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join(''); document.getElementById('task-edit-id').value = t.id; document.getElementById('task-title').value = t.title; document.getElementById('task-pic').value = t.pic; document.getElementById('task-tag').value = t.tag; document.getElementById('task-deadline').value = t.deadline; document.getElementById('task-status').value = t.status; document.getElementById('task-sla').value = t.sla; document.getElementById('task-progress').value = t.progress; document.getElementById('task-progress-label').textContent = t.progress + '%'; document.getElementById('btn-delete-task').classList.remove('hidden'); document.getElementById('modal-task').classList.remove('hidden'); };
+        window.openEditTaskModal = id => { const t = appState.tasks.find(x => x.id === id); if (!t) return; document.getElementById('task-pic').innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join(''); document.getElementById('task-edit-id').value = t.id; document.getElementById('task-title').value = t.title; document.getElementById('task-pic').value = t.pic; document.getElementById('task-tag').value = t.tag; document.getElementById('task-deadline').value = t.deadline; document.getElementById('task-status').value = t.status; document.getElementById('task-sla').value = t.sla; document.getElementById('task-progress').value = t.progress; document.getElementById('task-progress-label').textContent = t.progress + '%'; document.getElementById('btn-delete-task').classList.toggle('hidden', !canDelete('tasks')); document.getElementById('modal-task').classList.remove('hidden'); };
         window.handleSaveTask = async e => { e.preventDefault(); const id = document.getElementById('task-edit-id').value || ('TSK-' + Date.now()), p = Number(document.getElementById('task-progress').value); await dbSaveDoc('tasks', id, { title: document.getElementById('task-title').value, pic: document.getElementById('task-pic').value, tag: document.getElementById('task-tag').value, deadline: document.getElementById('task-deadline').value, status: p === 100 ? 'Done' : document.getElementById('task-status').value, sla: document.getElementById('task-sla').value, progress: p, createdAt: Date.now() }); closeModal('modal-task'); showToast('Tugas disimpan!'); };
         window.deleteTask = async () => { await dbRemoveDoc('tasks', document.getElementById('task-edit-id').value); closeModal('modal-task'); showToast('Tugas dihapus.'); };
         window.openCheckinModal = id => { const q = appState.questions.find(x => x.id === id); if (!q) return; document.getElementById('checkin-modal-body').innerHTML = `<h3 class="text-base font-extrabold">${escapeHtml(q.prompt)}</h3><form onsubmit="submitCheckinAnswer(event,'${escapeHtml(q.id)}')" class="space-y-2"><textarea id="checkin-answer-input" rows="2" required placeholder="Progres hari ini..." class="w-full border rounded-xl p-2 text-xs"></textarea><button type="submit" class="w-full py-2 bg-amber-400 font-extrabold text-xs rounded-xl cursor-pointer">Kirim Check-in</button></form>`; document.getElementById('modal-checkin').classList.remove('hidden'); };
@@ -1171,7 +1205,7 @@
         window.openNewDocModal = () => { document.getElementById('doc-modal-title').textContent = 'Tambah Dokumen'; document.getElementById('doc-modal-body').innerHTML = `<form onsubmit="handleAddDoc(event)" class="space-y-3"><input id="new-doc-title" required placeholder="Judul Dokumen" class="w-full border rounded-xl px-3 py-2 text-xs"><input id="new-doc-url" placeholder="URL (opsional)" class="w-full border rounded-xl px-3 py-2 text-xs"><textarea id="new-doc-content" required placeholder="Ringkasan" class="w-full border rounded-xl px-3 py-2 text-xs"></textarea><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl cursor-pointer">Simpan</button></form>`; document.getElementById('modal-doc').classList.remove('hidden'); };
         window.handleAddDoc = async e => { e.preventDefault(); await dbSaveDoc('documents', 'DOC-' + Date.now(), { title: document.getElementById('new-doc-title').value, type: 'Dokumen', url: document.getElementById('new-doc-url').value, content: document.getElementById('new-doc-content').value, updated: 'Baru saja', createdAt: Date.now() }); closeModal('modal-doc'); showToast('Dokumen ditambahkan!'); };
         window.openNewKpiModal = () => { document.getElementById('kpi-pic').innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join(''); document.getElementById('kpi-edit-id').value = ''; document.getElementById('btn-delete-kpi').classList.add('hidden'); document.getElementById('modal-kpi').classList.remove('hidden'); };
-        window.openEditKpiModal = id => { const k = appState.kpis.find(x => x.id === id); if (!k) return; document.getElementById('kpi-pic').innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join(''); document.getElementById('kpi-edit-id').value = k.id; document.getElementById('kpi-title').value = k.title; document.getElementById('kpi-category').value = k.category; document.getElementById('kpi-unit').value = k.unit; document.getElementById('kpi-actual').value = k.actual; document.getElementById('kpi-target').value = k.target; document.getElementById('kpi-pic').value = k.pic; document.getElementById('btn-delete-kpi').classList.remove('hidden'); document.getElementById('modal-kpi').classList.remove('hidden'); };
+        window.openEditKpiModal = id => { const k = appState.kpis.find(x => x.id === id); if (!k) return; document.getElementById('kpi-pic').innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join(''); document.getElementById('kpi-edit-id').value = k.id; document.getElementById('kpi-title').value = k.title; document.getElementById('kpi-category').value = k.category; document.getElementById('kpi-unit').value = k.unit; document.getElementById('kpi-actual').value = k.actual; document.getElementById('kpi-target').value = k.target; document.getElementById('kpi-pic').value = k.pic; document.getElementById('btn-delete-kpi').classList.toggle('hidden', !canDelete('kpis')); document.getElementById('modal-kpi').classList.remove('hidden'); };
         window.handleSaveKpi = async e => { e.preventDefault(); const id = document.getElementById('kpi-edit-id').value || ('KPI-' + Date.now()); await dbSaveDoc('kpis', id, { title: document.getElementById('kpi-title').value, category: document.getElementById('kpi-category').value, unit: document.getElementById('kpi-unit').value, actual: Number(document.getElementById('kpi-actual').value), target: Number(document.getElementById('kpi-target').value), pic: document.getElementById('kpi-pic').value, createdAt: Date.now() }); closeModal('modal-kpi'); showToast('KPI disimpan!'); };
         window.deleteKpi = async () => { await dbRemoveDoc('kpis', document.getElementById('kpi-edit-id').value); closeModal('modal-kpi'); showToast('KPI dihapus.'); };
         window.copyDailyWaSummary = function() {
