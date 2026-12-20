@@ -157,6 +157,9 @@
                         <button onclick="switchMainTab('ringkasan')" id="tab-btn-ringkasan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white shadow-xs transition-all cursor-pointer shrink-0">
                             <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Ringkasan</span>
                         </button>
+                        <button onclick="switchMainTab('alur')" id="tab-btn-alur" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span>Alur Kerja</span>
+                        </button>
                         <button onclick="switchMainTab('tugas')" id="tab-btn-tugas" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
                             <i data-lucide="kanban" class="w-3.5 h-3.5"></i><span>Tugas</span>
                             <span id="badge-total-tasks" class="ml-0.5 px-1.5 py-0.2 bg-sky-100 text-sky-700 rounded-full text-[10px]">0</span>
@@ -206,9 +209,14 @@
                                 <p class="text-[11px] text-slate-400">Ringkasan capaian real-time bulan berjalan (MTD)</p>
                             </div>
                         </div>
-                        <button onclick="switchMainTab('kpi')" class="text-xs font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer">
-                            <span>Kelola KPI</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                        </button>
+                        <div class="flex items-center gap-3">
+                            <button onclick="switchMainTab('alur')" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 cursor-pointer">
+                                <span>Alur 6 Tahap</span><i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="switchMainTab('kpi')" class="text-xs font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer">
+                                <span>Kelola KPI</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
                     <div id="ringkasan-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
                 </section>
@@ -295,6 +303,19 @@
                         <div id="card-docs-grid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2.5 pr-1 content-start"></div>
                     </section>
                 </div>
+            </div>
+
+            <!-- VIEW 1B: ALUR KERJA (6 KARTU STRATEGIS) -->
+            <div id="view-alur" class="hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Alur Perencanaan & Eksekusi — KFTD Sorong</h2>
+                        <p class="text-xs text-slate-500">Mulai dari satu target yang sedang kamu kejar, lalu hubungkan ke tugas harian & history catatan.</p>
+                    </div>
+                    <span class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">6 Tahap Terintegrasi</span>
+                </div>
+                <div id="alur-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <p class="text-center text-xs font-semibold text-slate-500 pt-1">Mulai dari satu target yang sedang kamu kejar.</p>
             </div>
 
             <!-- VIEW 2: TAB TUGAS -->
@@ -623,7 +644,7 @@
                     <input type="range" id="task-progress" min="0" max="100" step="5" oninput="document.getElementById('task-progress-label').textContent = this.value + '%'" class="w-full accent-sky-600 cursor-pointer">
                 </div>
 
-                <!-- KOLOM CATATAN PROGRES HARIAN (Tampil saat In Progress / Review / Done atau bisa dibuka manual) -->
+                <!-- KOLOM CATATAN PROGRES HARIAN -->
                 <div id="task-note-section" class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label id="task-note-label" for="task-note-input" class="text-xs font-extrabold text-sky-900">Catatan Progres Harian (In Progress)</label>
@@ -786,6 +807,81 @@
             { id: 'M4', name: 'Eko', role: 'Salesman RS & Apotek', initials: 'EK', color: 'bg-amber-500' },
             { id: 'M5', name: 'Hapsa', role: 'Inkaso & Admin Faktur', initials: 'HA', color: 'bg-indigo-600' },
             { id: 'M6', name: 'Sofie', role: 'Apoteker Penanggung Jawab (APJ)', initials: 'SO', color: 'bg-rose-600' }
+        ];
+
+        const ALUR_FRAMEWORKS = [
+            {
+                id: 'bsc',
+                title: 'Balanced Scorecard',
+                desc: 'Tentukan prioritas dan target bisnis untuk setahun. Cek apakah target tiap bagian saling mendukung.',
+                icon: 'target',
+                targetTab: 'kpi',
+                cta: 'Buka Target & KPI',
+                steps: [
+                    'Tetapkan 4 perspektif cabang: Finansial (Sales & Collection), Pelanggan (OTIF & Komplain), Proses (CDOB & SLA), Pembelajaran (Coaching Tim).',
+                    'Pastikan target Sales (Eko), Piutang (Wardah/Hapsa), dan Stok (Alif/Sofie) tidak saling bertabrakan.'
+                ]
+            },
+            {
+                id: 'okr',
+                title: 'OKR',
+                desc: 'Tentukan hasil yang ingin dicapai tim dan cara mengukur kemajuannya.',
+                icon: 'list-checks',
+                targetTab: 'kpi',
+                cta: 'Pantau Key Results',
+                steps: [
+                    'Pilih 1 Objective utama periode berjalan (mis. sehatkan aging & percepat faktur balik).',
+                    'Update Key Results mingguan agar selaras dengan realisasi di tab Target & KPI.'
+                ]
+            },
+            {
+                id: 'action',
+                title: 'Action Plan',
+                desc: 'Susun proyek, tugas, dan tenggat untuk mengejar target.',
+                icon: 'calendar-check',
+                targetTab: 'tugas',
+                cta: 'Buka Papan Tugas',
+                steps: [
+                    'Sinkronkan checklist harian per divisi dan tetapkan SLA (Hijau/Kuning/Merah).',
+                    'Saat In Progress, isi catatan progres harian agar history per tanggal terekam.'
+                ]
+            },
+            {
+                id: 'raci',
+                title: 'RACI',
+                desc: 'Bedakan siapa yang mengerjakan tugas dan siapa yang bertanggung jawab atas hasilnya.',
+                icon: 'users',
+                targetTab: 'leaderboard',
+                cta: 'Lihat PIC & Leaderboard',
+                steps: [
+                    'Accountable (A): Ihsan (BM) untuk keputusan bisnis & eskalasi; Responsible (R): PIC divisi terkait.',
+                    'Consulted/Informed (C/I): APJ (Sofie) untuk CDOB/cold chain & TU/Inkaso untuk faktur/piutang.'
+                ]
+            },
+            {
+                id: 'kpi',
+                title: 'KPI',
+                desc: 'Pilih ukuran kinerja yang sesuai dengan tanggung jawab tiap orang.',
+                icon: 'bar-chart-2',
+                targetTab: 'kpi',
+                cta: 'Kelola Indikator KPI',
+                steps: [
+                    'Gunakan metrik yang bisa dikontrol langsung (OTIF, aging <=10%, collection rate, coverage stok).',
+                    'Review deviasi setiap minggu bersama masing-masing PIC.'
+                ]
+            },
+            {
+                id: 'pdca',
+                title: 'PDCA',
+                desc: 'Cek hasil, cari penyebab selisihnya, lalu uji perbaikan.',
+                icon: 'refresh-cw',
+                targetTab: 'tugas',
+                cta: 'Catat Evaluasi di Tugas',
+                steps: [
+                    'Plan & Do: jalankan tugas harian; Check: bandingkan realisasi vs target/SLA.',
+                    'Act: tulis akar masalah & tindakan korektif di history catatan harian tugas.'
+                ]
+            }
         ];
 
         const DIVISION_DAILY_TASKS = [
@@ -1146,17 +1242,48 @@
             if (!isAuthenticated) return;
             document.getElementById('badge-total-tasks').textContent = appState.tasks.length;
             syncDeletePermissionsUI();
-            renderMembersHeader(); renderSmartReminder(); renderKpiSection(); renderChatCard();
+            renderMembersHeader(); renderSmartReminder(); renderKpiSection(); renderAlurSection(); renderChatCard();
             renderAnnouncementsCard(); renderSchedulesCard(); renderTasksCard(); renderQuestionsCard(); renderDocsCard();
             renderKanbanBoard(); renderFarmasiSection(); renderLeaderboard(); lucide.createIcons();
         }
         window.switchMainTab = function(tabName) {
-            ['ringkasan', 'tugas', 'komunikasi', 'jadwal_checkin', 'dokumen', 'kpi', 'farmasi', 'leaderboard'].forEach(v => {
+            ['ringkasan', 'alur', 'tugas', 'komunikasi', 'jadwal_checkin', 'dokumen', 'kpi', 'farmasi', 'leaderboard'].forEach(v => {
                 const el = document.getElementById('view-' + v), btn = document.getElementById('tab-btn-' + v);
                 if (!el || !btn) return;
                 if (v === tabName) { el.classList.remove('hidden'); btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white shadow-xs transition-all cursor-pointer shrink-0'; }
                 else { el.classList.add('hidden'); btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0'; }
             });
+            lucide.createIcons();
+        };
+        function renderAlurSection() {
+            const grid = document.getElementById('alur-cards-grid');
+            if (!grid) return;
+            grid.innerHTML = ALUR_FRAMEWORKS.map(item => `
+                <div onclick="openAlurDetail('${escapeHtml(item.id)}')" class="cicle-card p-6 flex flex-col items-center text-center cursor-pointer hover:border-emerald-300 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-[#eef3e8] text-[#556b2f] flex items-center justify-center mb-4">
+                        <i data-lucide="${escapeHtml(item.icon)}" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-sm font-extrabold text-slate-900 mb-2">${escapeHtml(item.title)}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed flex-1">${escapeHtml(item.desc)}</p>
+                    <span class="mt-4 text-[11px] font-bold text-emerald-700">Klik untuk panduan & aksi →</span>
+                </div>
+            `).join('');
+        }
+        window.openAlurDetail = function(id) {
+            const item = ALUR_FRAMEWORKS.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('doc-modal-title').textContent = item.title;
+            document.getElementById('doc-modal-body').innerHTML = `
+                <p class="text-xs text-slate-600 mb-3">${escapeHtml(item.desc)}</p>
+                <ol class="list-decimal list-inside space-y-2 text-xs text-slate-800 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">
+                    ${item.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                </ol>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-doc')" class="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Tutup</button>
+                    <button type="button" onclick="closeModal('modal-doc'); switchMainTab('${escapeHtml(item.targetTab)}');" class="px-4 py-2 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-bold rounded-xl cursor-pointer">${escapeHtml(item.cta)}</button>
+                </div>
+            `;
+            document.getElementById('modal-doc').classList.remove('hidden');
             lucide.createIcons();
         };
         function renderMembersHeader() {
@@ -1361,7 +1488,6 @@
             finally { event.target.value = ''; }
         };
 
-        // --- LOGIKA CATATAN PROGRES & HISTORY PER TANGGAL TUGAS ---
         window.onTaskStatusChange = function() {
             const status = document.getElementById('task-status').value;
             const sec = document.getElementById('task-note-section');
