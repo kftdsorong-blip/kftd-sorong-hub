@@ -36,6 +36,15 @@
         }
         .kf-header-bar { background: linear-gradient(90deg, #003d79 0%, #0056a3 60%, #f97316 100%); }
         .bubble-received { background-color: #f1f5f9; color: #1e293b; border-radius: 1rem 1rem 1rem 0.25rem; }
+        .cadence-card {
+            border-radius: 1.35rem;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            box-shadow: 0 6px 22px -6px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
@@ -158,7 +167,7 @@
                             <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Ringkasan</span>
                         </button>
                         <button onclick="switchMainTab('alur')" id="tab-btn-alur" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
-                            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span>Alur Kerja</span>
+                            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span>Alur & Ritme Kerja</span>
                         </button>
                         <button onclick="switchMainTab('tugas')" id="tab-btn-tugas" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
                             <i data-lucide="kanban" class="w-3.5 h-3.5"></i><span>Tugas</span>
@@ -211,7 +220,7 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <button onclick="switchMainTab('alur')" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 cursor-pointer">
-                                <span>Alur 6 Tahap</span><i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                                <span>Alur & Ritme Kerja</span><i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
                             </button>
                             <button onclick="switchMainTab('kpi')" class="text-xs font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer">
                                 <span>Kelola KPI</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
@@ -305,17 +314,32 @@
                 </div>
             </div>
 
-            <!-- VIEW 1B: ALUR KERJA (6 KARTU STRATEGIS) -->
-            <div id="view-alur" class="hidden space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-900">Alur Perencanaan & Eksekusi — KFTD Sorong</h2>
-                        <p class="text-xs text-slate-500">Mulai dari satu target yang sedang kamu kejar, lalu hubungkan ke tugas harian & history catatan.</p>
+            <!-- VIEW 1B: ALUR & RITME KERJA -->
+            <div id="view-alur" class="hidden space-y-6">
+                <!-- Bagian A: Pembagian Ritme Kerja 5 Periode (Harian, Mingguan, Bulanan, 3 Bulanan, 6 Bulanan) -->
+                <section class="cicle-card p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Pembagian Ritme Kerja Operasional — KFTD Sorong</h2>
+                            <p class="text-xs text-slate-500">Klik item mana pun untuk langsung membuka tab terkait atau membuat agenda/tugas.</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">5 Ritme Terstruktur</span>
                     </div>
-                    <span class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">6 Tahap Terintegrasi</span>
-                </div>
-                <div id="alur-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-                <p class="text-center text-xs font-semibold text-slate-500 pt-1">Mulai dari satu target yang sedang kamu kejar.</p>
+                    <div id="cadence-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3.5"></div>
+                </section>
+
+                <!-- Bagian B: 6 Kartu Kerangka Strategis -->
+                <section class="space-y-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Alur Perencanaan & Eksekusi</h2>
+                            <p class="text-xs text-slate-500">Mulai dari satu target yang sedang kamu kejar, lalu hubungkan ke tugas harian & history catatan.</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">6 Tahap Terintegrasi</span>
+                    </div>
+                    <div id="alur-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    <p class="text-center text-xs font-semibold text-slate-500 pt-1">Mulai dari satu target yang sedang kamu kejar.</p>
+                </section>
             </div>
 
             <!-- VIEW 2: TAB TUGAS -->
@@ -809,6 +833,81 @@
             { id: 'M6', name: 'Sofie', role: 'Apoteker Penanggung Jawab (APJ)', initials: 'SO', color: 'bg-rose-600' }
         ];
 
+        const CADENCE_PERIODS = [
+            {
+                id: 'harian',
+                title: 'Harian',
+                subtitle: 'Eksekusi, Troubleshooting, Daily Control',
+                headerBg: 'bg-gradient-to-r from-[#0056a3] to-[#1d8fe1]',
+                borderColor: 'border-sky-300',
+                icon: 'calendar-days',
+                items: [
+                    { label: 'Penjualan', detail: 'Follow up order, OTR, komplain', icon: 'bar-chart-3', tab: 'tugas', tag: 'Sales & Marketing' },
+                    { label: 'Keuangan', detail: 'Monitoring faktur, piutang, cash, penagihan', icon: 'coins', tab: 'tugas', tag: 'TU & Keuangan' },
+                    { label: 'Logistik', detail: 'Cek inventory, layanan kirim, faktur balik', icon: 'package', tab: 'farmasi' },
+                    { label: 'SDM', detail: 'Briefing harian, kesiapan tim', icon: 'users', tab: 'jadwal_checkin' },
+                    { label: 'Aset', detail: 'Cek kondisi sarpras, operasional harian', icon: 'settings', tab: 'tugas', tag: 'Sarana & Aset' }
+                ]
+            },
+            {
+                id: 'mingguan',
+                title: 'Mingguan',
+                subtitle: 'Deep dive, Perencanaan, dan Monitoring',
+                headerBg: 'bg-gradient-to-r from-[#007a6e] to-[#00a896]',
+                borderColor: 'border-teal-300',
+                icon: 'calendar-check-2',
+                items: [
+                    { label: 'Evaluasi performa penjualan', detail: 'OTR, spreading, kendala', icon: 'trending-up', tab: 'kpi' },
+                    { label: 'Kontrol perputaran barang', detail: 'dan layanan logistik', icon: 'box', tab: 'farmasi' },
+                    { label: 'Monitoring piutang & cash', detail: 'aging faktur', icon: 'wallet', tab: 'tugas', tag: 'TU & Keuangan' },
+                    { label: 'Pembahasan isu operasional', detail: 'All SPV', icon: 'users', tab: 'komunikasi' },
+                    { label: 'Rencana tindak lanjut', detail: 'minggu berikutnya', icon: 'crosshair', tab: 'tugas', tag: 'ALL' }
+                ]
+            },
+            {
+                id: 'bulanan',
+                title: 'Bulanan',
+                subtitle: 'Evaluasi Kinerja, Pengembangan, dan Sinkronisasi',
+                headerBg: 'bg-gradient-to-r from-[#c25e00] to-[#f59e0b]',
+                borderColor: 'border-amber-300',
+                icon: 'calendar-range',
+                items: [
+                    { label: 'Review kinerja cabang', detail: '5 pilar vs target', icon: 'bar-chart-2', tab: 'kpi' },
+                    { label: 'Coaching & Mentoring', detail: '2x/bulan – Rabu', icon: 'user-check', tab: 'jadwal_checkin' },
+                    { label: 'Koordinasi principal', detail: 'serial awal bulan', icon: 'handshake', tab: 'komunikasi' },
+                    { label: 'Regulatory Issue', detail: 'kepatuhan & perizinan', icon: 'landmark', tab: 'dokumen' },
+                    { label: 'Performance management', detail: 'evaluasi & rencana perbaikan', icon: 'clipboard-check', tab: 'leaderboard' }
+                ]
+            },
+            {
+                id: 'triwulanan',
+                title: '3 Bulanan',
+                subtitle: 'Penguatan Tata Kelola dan Penyelarasan Strategis',
+                headerBg: 'bg-gradient-to-r from-[#4c1d95] to-[#7c3aed]',
+                borderColor: 'border-violet-300',
+                icon: 'calendar-clock',
+                items: [
+                    { label: 'Stock Opname', detail: 'persediaan & rekonsiliasi', icon: 'boxes', tab: 'farmasi' },
+                    { label: 'Evaluasi WOLA', detail: 'dan Talent Pool', icon: 'award', tab: 'leaderboard' },
+                    { label: 'Pertemuan Balai POM', detail: 'sinergi & kepatuhan regulasi', icon: 'shield-check', tab: 'dokumen' },
+                    { label: 'Evaluasi 3 Bulanan', detail: 'kinerja, isu utama & tindak lanjut', icon: 'line-chart', tab: 'kpi' }
+                ]
+            },
+            {
+                id: 'semesteran',
+                title: '6 Bulanan',
+                subtitle: 'Evaluasi Menyeluruh & Penguatan Organisasi',
+                headerBg: 'bg-gradient-to-r from-[#003d79] to-[#1e40af]',
+                borderColor: 'border-blue-300',
+                icon: 'calendar',
+                items: [
+                    { label: 'Internal Audit', detail: 'kepatuhan proses & SOP', icon: 'search-check', tab: 'dokumen' },
+                    { label: 'Adjustment RKAP', detail: 'rolling forecast & realisasi', icon: 'bar-chart-4', tab: 'kpi' },
+                    { label: 'Employee Engagement', detail: 'penguatan budaya & keterlibatan', icon: 'heart-handshake', tab: 'komunikasi' }
+                ]
+            }
+        ];
+
         const ALUR_FRAMEWORKS = [
             {
                 id: 'bsc',
@@ -1242,7 +1341,7 @@
             if (!isAuthenticated) return;
             document.getElementById('badge-total-tasks').textContent = appState.tasks.length;
             syncDeletePermissionsUI();
-            renderMembersHeader(); renderSmartReminder(); renderKpiSection(); renderAlurSection(); renderChatCard();
+            renderMembersHeader(); renderSmartReminder(); renderKpiSection(); renderCadenceSection(); renderAlurSection(); renderChatCard();
             renderAnnouncementsCard(); renderSchedulesCard(); renderTasksCard(); renderQuestionsCard(); renderDocsCard();
             renderKanbanBoard(); renderFarmasiSection(); renderLeaderboard(); lucide.createIcons();
         }
@@ -1254,6 +1353,46 @@
                 else { el.classList.add('hidden'); btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0'; }
             });
             lucide.createIcons();
+        };
+        function renderCadenceSection() {
+            const grid = document.getElementById('cadence-grid');
+            if (!grid) return;
+            grid.innerHTML = CADENCE_PERIODS.map(period => `
+                <div class="cadence-card ${period.borderColor}">
+                    <div class="${period.headerBg} text-white px-3.5 py-3 flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                            <i data-lucide="${escapeHtml(period.icon)}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-extrabold leading-tight">${escapeHtml(period.title)}</div>
+                            <div class="text-[10px] text-white/90 leading-snug">${escapeHtml(period.subtitle)}</div>
+                        </div>
+                    </div>
+                    <div class="p-3 space-y-2 flex-1 bg-white">
+                        ${period.items.map(it => `
+                            <button type="button" onclick="openCadenceTarget('${escapeHtml(it.tab)}','${escapeHtml(it.tag || '')}')" class="w-full text-left p-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/70 transition-colors cursor-pointer flex items-start gap-2">
+                                <div class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-[#003d79] flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="${escapeHtml(it.icon)}" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <div class="min-w-0 text-[11px] leading-snug">
+                                    <span class="font-extrabold text-slate-900">${escapeHtml(it.label)}</span>
+                                    <span class="text-slate-500">: ${escapeHtml(it.detail)}</span>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        window.openCadenceTarget = function(tab, tag) {
+            switchMainTab(tab);
+            if (tab === 'tugas' && tag) {
+                const sel = document.getElementById('kanban-filter-tag');
+                if (sel) {
+                    sel.value = tag;
+                    renderKanbanBoard();
+                }
+            }
         };
         function renderAlurSection() {
             const grid = document.getElementById('alur-cards-grid');
