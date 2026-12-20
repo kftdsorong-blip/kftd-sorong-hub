@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KFTD Sorong Hub — Workspace Kolaborasi Tim</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f3f5f8;
+            color: #1e293b;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .cicle-card {
+            background: #ffffff;
+            border-radius: 1.35rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .cicle-card:hover { box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07); }
+        .bubble-sent {
+            background-color: #ffedd5;
+            color: #7c2d12;
+            border: 1px solid #fed7aa;
+            border-radius: 1rem 1rem 0.25rem 1rem;
+        }
+        .kf-header-bar { background: linear-gradient(90deg, #003d79 0%, #0056a3 60%, #f97316 100%); }
+        .bubble-received { background-color: #f1f5f9; color: #1e293b; border-radius: 1rem 1rem 1rem 0.25rem; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- TOP NAVIGATION BAR (Identitas Resmi Kimia Farma) -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="kf-header-bar h-1.5 w-full"></div>
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-xs relative overflow-hidden shrink-0 p-1">
+                            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Kimia Farma Trading & Distribution">
+                                <path d="M12 24 C18 10, 38 6, 52 16 C40 12, 24 16, 16 28 Z" fill="#f97316"/>
+                                <path d="M14 40 C24 54, 44 54, 54 40 C44 48, 26 48, 18 36 Z" fill="#f97316"/>
+                                <rect x="14" y="25" width="36" height="14" rx="7" fill="#003d79"/>
+                                <text x="32" y="35.5" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff" letter-spacing="0.5">KFTD</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-extrabold text-lg tracking-tight text-[#003d79]">kimia<span class="text-[#f97316]">farma</span></span>
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-orange-50 text-[#f97316] border border-orange-200">KFTD Sorong</span>
+                            </div>
+                            <p class="text-[11px] font-semibold text-slate-500 hidden sm:block">PT Kimia Farma Trading & Distribution</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openCloudConfigModal()" id="sync-status-badge" title="Klik untuk atur koneksi Cloud Real-Time" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="sync-status-text">Menghubungkan...</span>
+                    </button>
+
+                    <div class="relative">
+                        <select id="current-user-selector" onchange="switchActiveUser(this.value)" title="Pilih identitas akun Anda saat ini" class="appearance-none bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-bold text-xs rounded-full pl-3 pr-7 py-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400"></select>
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-sky-600 absolute right-2.5 top-2 pointer-events-none"></i>
+                    </div>
+
+                    <button onclick="copyDailyWaSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs rounded-full shadow-xs transition-all cursor-pointer">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Salin Laporan WA</span>
+                        <span class="sm:hidden">WA</span>
+                    </button>
+
+                    <button onclick="exportReportCSV()" title="Ekspor Laporan CSV / Excel" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-full shadow-xs transition-all cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Ekspor CSV</span>
+                    </button>
+
+                    <button onclick="window.print()" title="Cetak Ringkasan PDF" class="p-2 text-slate-500 hover:text-sky-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                    </button>
+
+                    <button onclick="toggleFullscreen()" id="btn-fullscreen" title="Mode Layar Penuh (Fullscreen)" class="p-2 text-slate-500 hover:text-sky-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer">
+                        <i data-lucide="maximize" class="w-4 h-4"></i>
+                    </button>
+
+                    <button onclick="window.openCloudConfigModal && window.openCloudConfigModal()" title="Pengaturan Cloud Sync & Database" class="p-2 text-slate-500 hover:text-sky-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer">
+                        <i data-lucide="cloud-cog" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
+                    <button onclick="switchMainTab('ringkasan')" id="tab-btn-ringkasan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white shadow-xs transition-all cursor-pointer shrink-0">
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Ringkasan</span>
+                    </button>
+                    <button onclick="switchMainTab('tugas')" id="tab-btn-tugas" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                        <i data-lucide="kanban" class="w-3.5 h-3.5"></i><span>Tugas</span>
+                        <span id="badge-total-tasks" class="ml-0.5 px-1.5 py-0.2 bg-sky-100 text-sky-700 rounded-full text-[10px]">0</span>
+                    </button>
+                    <button onclick="switchMainTab('komunikasi')" id="tab-btn-komunikasi" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                        <i data-lucide="messages-square" class="w-3.5 h-3.5"></i><span>Chat & Pengumuman</span>
+                    </button>
+                    <button onclick="switchMainTab('jadwal_checkin')" id="tab-btn-jadwal_checkin" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                        <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i><span>Jadwal & Check-in</span>
+                    </button>
+                    <button onclick="switchMainTab('dokumen')" id="tab-btn-dokumen" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                        <i data-lucide="folder-open" class="w-3.5 h-3.5"></i><span>Dokumen & File</span>
+                    </button>
+                    <button onclick="switchMainTab('kpi')" id="tab-btn-kpi" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                        <i data-lucide="target" class="w-3.5 h-3.5"></i><span>Target & KPI</span>
+                    </button>
+                    <button onclick="switchMainTab('farmasi')" id="tab-btn-farmasi" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                        <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5"></i><span>Cold Chain & Near-ED</span>
+                    </button>
+                    <button onclick="switchMainTab('leaderboard')" id="tab-btn-leaderboard" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Leaderboard Tim</span>
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <span id="online-users-count" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 shrink-0">1 Online</span>
+                    <button onclick="openMemberModal()" title="Tambah Anggota / PIC" class="w-8 h-8 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center font-bold transition-colors shrink-0 cursor-pointer border border-sky-200">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                    <div id="header-members-list" class="flex items-center -space-x-1.5 overflow-x-auto py-0.5"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+        <div id="smart-reminder-banner" class="hidden mb-5"></div>
+
+        <!-- VIEW 1: RINGKASAN -->
+        <div id="view-ringkasan" class="space-y-6">
+            <section class="cicle-card p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                    <div class="flex items-center gap-2">
+                        <div class="p-1.5 rounded-lg bg-sky-100 text-sky-700"><i data-lucide="target" class="w-4 h-4"></i></div>
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">Target & KPI Cabang Sorong</h2>
+                            <p class="text-[11px] text-slate-400">Ringkasan capaian real-time bulan berjalan (MTD)</p>
+                        </div>
+                    </div>
+                    <button onclick="switchMainTab('kpi')" class="text-xs font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer">
+                        <span>Kelola KPI</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div id="ringkasan-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <section class="cicle-card p-5 flex flex-col justify-between h-[360px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Chat Grup</h2>
+                            <p class="text-[11px] text-slate-400">Koordinasi real-time tim cabang Sorong</p>
+                        </div>
+                        <button onclick="openFullChatModal()" class="text-xs font-bold text-sky-600 hover:text-sky-800 cursor-pointer">Layar Penuh</button>
+                    </div>
+                    <div id="card-chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3"></div>
+                    <form onsubmit="sendQuickChat(event)" class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                        <input type="text" id="quick-chat-input" placeholder="Ketik pesan koordinasi tim..." class="flex-1 bg-slate-100 hover:bg-slate-200/60 focus:bg-white border border-transparent focus:border-sky-400 rounded-full px-3.5 py-2 text-xs focus:outline-none transition-all">
+                        <button type="submit" class="p-2 bg-sky-600 hover:bg-sky-700 text-white rounded-full shadow-xs transition-colors cursor-pointer shrink-0"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
+                    </form>
+                </section>
+
+                <section class="cicle-card p-5 flex flex-col justify-between h-[360px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Pengumuman</h2>
+                            <p class="text-[11px] text-slate-400">Diskusi & arahan resmi cabang Sorong</p>
+                        </div>
+                        <button onclick="openNewAnnouncementModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#ea580c] border border-orange-200 font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Buat</span>
+                        </button>
+                    </div>
+                    <div id="card-announcements-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+                </section>
+
+                <section class="cicle-card p-5 flex flex-col justify-between h-[340px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Jadwal</h2>
+                            <p class="text-[11px] text-slate-400">Agenda kunjungan RS/Apotek, opname & evaluasi</p>
+                        </div>
+                        <button onclick="openNewScheduleModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i><span>Agenda</span>
+                        </button>
+                    </div>
+                    <div id="card-schedules-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+                </section>
+
+                <section class="cicle-card p-5 flex flex-col justify-between h-[340px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Tugas</h2>
+                            <p class="text-[11px] text-slate-400">Monitoring progres & tenggat SLA seluruh tim</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="switchMainTab('tugas')" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100 cursor-pointer">Kanban</button>
+                            <button onclick="openNewTaskModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Tugas</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="card-tasks-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+                </section>
+
+                <section class="cicle-card p-5 flex flex-col justify-between h-[330px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Pertanyaan</h2>
+                            <p class="text-[11px] text-slate-400">Auto check-in harian & mingguan tim</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Check-in Aktif</span>
+                    </div>
+                    <div id="card-questions-list" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+                </section>
+
+                <section class="cicle-card p-5 flex flex-col justify-between h-[330px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Dokumen & File</h2>
+                            <p class="text-[11px] text-slate-400">SOP CDOB, e-Tracking, faktur & dokumen KFA</p>
+                        </div>
+                        <button onclick="openNewDocModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i><span>Tambah</span>
+                        </button>
+                    </div>
+                    <div id="card-docs-grid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2.5 pr-1 content-start"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- VIEW 2: TAB TUGAS -->
+        <div id="view-tugas" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Papan Tugas Tim — <span id="kanban-team-title" class="text-sky-600">Operasional & Distribusi Sorong</span></h2>
+                    <p class="text-xs text-slate-500">Seluruh tugas & PIC tampil lengkap dan tersinkronisasi real-time ke semua anggota.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="kanban-filter-tag" onchange="renderKanbanBoard()" class="bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-3 py-2 focus:outline-none">
+                        <option value="ALL">Semua Divisi</option>
+                        <option value="Sales & Marketing">Sales & Marketing</option>
+                        <option value="Gudang & Logistik">Gudang & Logistik</option>
+                        <option value="TU & Keuangan">TU & Keuangan</option>
+                        <option value="Tender & e-Katalog">Tender & e-Katalog</option>
+                    </select>
+                    <button onclick="openNewTaskModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Tugas</span>
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-200/60 rounded-2xl p-3.5 border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">To Do</span>
+                        <span id="kb-count-todo" class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-slate-700">0</span>
+                    </div>
+                    <div id="kb-col-todo" class="space-y-2.5 min-h-[260px]"></div>
+                </div>
+                <div class="bg-sky-100/50 rounded-2xl p-3.5 border border-sky-200/70">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-800">In Progress</span>
+                        <span id="kb-count-progress" class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-sky-700">0</span>
+                    </div>
+                    <div id="kb-col-progress" class="space-y-2.5 min-h-[260px]"></div>
+                </div>
+                <div class="bg-amber-100/50 rounded-2xl p-3.5 border border-amber-200/70">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Review</span>
+                        <span id="kb-count-review" class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-amber-700">0</span>
+                    </div>
+                    <div id="kb-col-review" class="space-y-2.5 min-h-[260px]"></div>
+                </div>
+                <div class="bg-emerald-100/50 rounded-2xl p-3.5 border border-emerald-200/70">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Done</span>
+                        <span id="kb-count-done" class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-emerald-700">0</span>
+                    </div>
+                    <div id="kb-col-done" class="space-y-2.5 min-h-[260px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: CHAT & PENGUMUMAN -->
+        <div id="view-komunikasi" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 cicle-card p-5 flex flex-col h-[540px]">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Chat Grup Cabang Sorong</h2>
+                        <p class="text-[11px] text-emerald-600 font-semibold">● Tersinkronisasi real-time antar browser & HP tim</p>
+                    </div>
+                </div>
+                <div id="tab-chat-messages" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+                <form onsubmit="sendTabChat(event)" class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-2">
+                    <input type="text" id="tab-chat-input" placeholder="Tulis pesan koordinasi real-time..." class="flex-1 bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <button type="submit" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer">Kirim</button>
+                </form>
+            </div>
+            <div class="lg:col-span-6 cicle-card p-5 flex flex-col h-[540px]">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Papan Pengumuman & Arahan</h2>
+                        <p class="text-[11px] text-slate-500">Klik pengumuman untuk membaca & membalas diskusi thread</p>
+                    </div>
+                    <button onclick="openNewAnnouncementModal()" class="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs rounded-xl cursor-pointer">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Buat Pengumuman
+                    </button>
+                </div>
+                <div id="tab-announcements-list" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 4: JADWAL & CHECK-IN -->
+        <div id="view-jadwal_checkin" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 cicle-card p-5 flex flex-col h-[520px]">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Jadwal Bersama Cabang</h2>
+                        <p class="text-[11px] text-slate-500">Kunjungan outlet, stock opname & tender</p>
+                    </div>
+                    <button onclick="openNewScheduleModal()" class="inline-flex items-center gap-1 px-3 py-1.5 bg-sky-600 text-white font-bold text-xs rounded-xl cursor-pointer">
+                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Agenda
+                    </button>
+                </div>
+                <div id="tab-schedules-list" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+            </div>
+            <div class="lg:col-span-7 cicle-card p-5 flex flex-col h-[520px]">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Check-in Otomatis Tim (Harian & Mingguan)</h2>
+                        <p class="text-[11px] text-slate-500">Pantau siapa saja yang sudah & belum melaporkan progres hari ini</p>
+                    </div>
+                </div>
+                <div id="tab-questions-list" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 5: DOKUMEN & FILE -->
+        <div id="view-dokumen" class="hidden space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Repositori Dokumen & Tautan Operasional KFTD Sorong</h2>
+                    <p class="text-xs text-slate-500">Akses terpusat SOP CDOB, Google Sheets Penjualan, e-Tracking Pengiriman & Dokumen e-Katalog</p>
+                </div>
+                <button onclick="openNewDocModal()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer self-start">
+                    <i data-lucide="folder-plus" class="w-4 h-4"></i> Tambah Dokumen / Link
+                </button>
+            </div>
+            <div id="tab-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- VIEW 6: TARGET & KPI -->
+        <div id="view-kpi" class="hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Target & KPI Cabang — KFTD Sorong</h2>
+                    <p class="text-xs text-slate-500">Pantau dan perbarui target serta realisasi kinerja cabang secara real-time untuk seluruh tim.</p>
+                </div>
+                <button onclick="openNewKpiModal()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer self-start">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah Indikator KPI
+                </button>
+            </div>
+            <div id="tab-kpi-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- VIEW 7: COLD CHAIN, EKSPEDISI & NEAR-ED -->
+        <div id="view-farmasi" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 cicle-card p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Suhu Cold Chain (2°C–8°C)</h2>
+                            <p class="text-[11px] text-slate-500">Log suhu chiller vaksin & insulin pagi/sore</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-extrabold">CDOB</span>
+                    </div>
+                    <form onsubmit="handleAddColdChain(event)" class="grid grid-cols-3 gap-2">
+                        <input type="text" id="cc-unit" required placeholder="Chiller 1" class="border border-slate-300 rounded-xl px-2.5 py-2 text-xs">
+                        <input type="number" step="0.1" id="cc-temp" required placeholder="4.2" class="border border-slate-300 rounded-xl px-2.5 py-2 text-xs">
+                        <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer">Catat</button>
+                    </form>
+                    <div id="coldchain-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+                <div class="lg:col-span-7 cicle-card p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Status Ekspedisi Wilayah</h2>
+                            <p class="text-[11px] text-slate-500">Rute lokal (Sorong/Aimas) & kargo (Raja Ampat/Teminabuan)</p>
+                        </div>
+                    </div>
+                    <form onsubmit="handleAddShipment(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="ship-route" required placeholder="Rute / Tujuan" class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                        <select id="ship-status" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="Siap Kirim">Siap Kirim</option>
+                            <option value="Dalam Perjalanan">Dalam Perjalanan</option>
+                            <option value="Terkirim">Terkirim</option>
+                            <option value="Tertunda Cuaca">Tertunda Cuaca</option>
+                        </select>
+                        <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl cursor-pointer py-2">+ Update Rute</button>
+                    </form>
+                    <div id="shipments-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+            <div class="cicle-card p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Daftar Pantau Stok Near-ED (H-6 Bulan)</h2>
+                        <p class="text-[11px] text-slate-500">Terhubung ke tim Sales untuk percepatan jual / bundling ke RS & Klinik</p>
+                    </div>
+                </div>
+                <form onsubmit="handleAddNearEd(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <input type="text" id="ne-item" required placeholder="Nama Item / Obat" class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                    <input type="text" id="ne-batch" required placeholder="No. Batch / ED (cth: Q2-2027)" class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                    <input type="number" id="ne-qty" required placeholder="Qty Box" class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                    <button type="submit" class="bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold rounded-xl cursor-pointer py-2">+ Tambah Near-ED</button>
+                </form>
+                <div id="neared-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 8: LEADERBOARD -->
+        <div id="view-leaderboard" class="hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Rekap Kinerja & Leaderboard Tim</h2>
+                    <p class="text-xs text-slate-500">Peringkat penyelesaian tugas, ketepatan waktu (on-time rate), dan keaktifan check-in per PIC.</p>
+                </div>
+                <button onclick="exportReportCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer self-start">
+                    <i data-lucide="download" class="w-4 h-4"></i> Unduh Rekap CSV
+                </button>
+            </div>
+            <div id="leaderboard-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </main>
+
+    <!-- MODALS -->
+    <div id="modal-member" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-slate-900">Tambah Anggota / PIC Tim Sorong</h3>
+                <button onclick="closeModal('modal-member')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddMember(event)" class="space-y-3.5">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label><input type="text" id="member-name" required placeholder="Contoh: Hendra Wijaya" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Jabatan / Peran *</label><input type="text" id="member-role" required placeholder="Contoh: Supervisor Gudang & Cold Chain" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Warna Avatar</label>
+                    <select id="member-color" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                        <option value="bg-sky-600">Biru Kimia Farma</option><option value="bg-teal-600">Teal Operasional</option><option value="bg-amber-500">Kuning Cicle</option><option value="bg-indigo-600">Indigo Logistik</option><option value="bg-rose-600">Merah Marun</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-member')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold rounded-xl cursor-pointer">Tambahkan ke Tim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-full-chat" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full h-[80vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div><h3 class="text-base font-extrabold text-slate-900">Chat Grup Koordinasi — KFTD Sorong</h3><p class="text-[11px] text-emerald-600 font-semibold">● Aktif • Pengganti WA Group Operasional Cabang</p></div>
+                <button onclick="closeModal('modal-full-chat')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="full-chat-messages" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50/50"></div>
+            <form onsubmit="sendFullChat(event)" class="p-4 bg-white border-t border-slate-200 flex items-center gap-2">
+                <select id="full-chat-sender" class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 max-w-[150px]"></select>
+                <input type="text" id="full-chat-input" required placeholder="Tulis pesan untuk seluruh tim..." class="flex-1 bg-slate-100 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <button type="submit" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer">Kirim</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-announcement" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Thread Pengumuman Cabang</span>
+                <button onclick="closeModal('modal-announcement')" class="text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="announcement-modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+        </div>
+    </div>
+
+    <div id="modal-schedule" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-slate-900">Tambah Jadwal Agenda Tim</h3>
+                <button onclick="closeModal('modal-schedule')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddSchedule(event)" class="space-y-3.5">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Judul Agenda *</label><input type="text" id="sched-title" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Tanggal *</label><input type="date" id="sched-date" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Waktu (WIT) *</label><input type="text" id="sched-time" required placeholder="08:30 WIT" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                </div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori Agenda</label>
+                    <select id="sched-cat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                        <option value="Briefing Internal">Briefing Internal</option><option value="Kunjungan Klien">Kunjungan Klien / RSUD</option><option value="Pengiriman & Kargo">Pengiriman & Kargo</option><option value="Audit & Stok">Audit & Stock Opname</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-schedule')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer">Simpan Jadwal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-task" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="task-modal-heading" class="text-base font-extrabold text-slate-900">Kelola Tugas Tim</h3>
+                <button onclick="closeModal('modal-task')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSaveTask(event)" class="space-y-3.5">
+                <input type="hidden" id="task-edit-id">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Pekerjaan / Tugas *</label><input type="text" id="task-title" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">PIC Pelaksana *</label><select id="task-pic" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Tag Kategori</label>
+                        <select id="task-tag" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="Sales & Marketing">Sales & Marketing</option><option value="Gudang & Logistik">Gudang & Logistik</option><option value="TU & Keuangan">TU & Keuangan</option><option value="Tender & e-Katalog">Tender & e-Katalog</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Deadline *</label><input type="date" id="task-deadline" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Status Papan</label>
+                        <select id="task-status" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Review">Review</option><option value="Done">Done</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Status SLA</label>
+                        <select id="task-sla" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="HIJAU">🟢 HIJAU (Aman)</option><option value="KUNING">🟡 KUNING (Perhatian)</option><option value="MERAH">🔴 MERAH (Mendesak)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Progres Penyelesaian: <span id="task-progress-label" class="text-sky-600">0%</span></label>
+                    <input type="range" id="task-progress" min="0" max="100" step="5" oninput="document.getElementById('task-progress-label').textContent = this.value + '%'" class="w-full accent-sky-600 cursor-pointer">
+                </div>
+                <div class="pt-2 flex items-center justify-between">
+                    <button type="button" id="btn-delete-task" onclick="deleteTask()" class="hidden text-xs font-bold text-rose-600 hover:underline cursor-pointer">Hapus Tugas</button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('modal-task')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer">Simpan Tugas</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-checkin" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-teal-50 border-b border-teal-100 flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Laporan Check-in Tim</span>
+                <button onclick="closeModal('modal-checkin')" class="text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="checkin-modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+        </div>
+    </div>
+
+    <div id="modal-doc" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+                <h3 id="doc-modal-title" class="text-base font-extrabold text-slate-900">Dokumen Operasional</h3>
+                <button onclick="closeModal('modal-doc')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="doc-modal-body"></div>
+        </div>
+    </div>
+
+    <div id="modal-kpi" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="kpi-modal-heading" class="text-base font-extrabold text-slate-900">Kelola Target & KPI Cabang</h3>
+                <button onclick="closeModal('modal-kpi')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSaveKpi(event)" class="space-y-3.5">
+                <input type="hidden" id="kpi-edit-id">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Indikator KPI *</label><input type="text" id="kpi-title" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori / Divisi</label>
+                        <select id="kpi-category" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="Sales & Marketing">Sales & Marketing</option><option value="Gudang & Logistik">Gudang & Logistik</option><option value="TU & Keuangan">TU & Keuangan</option><option value="Tender & e-Katalog">Tender & e-Katalog</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Satuan *</label><input type="text" id="kpi-unit" required placeholder="Miliar / %" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Realisasi Saat Ini *</label><input type="number" step="any" id="kpi-actual" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Target Cabang *</label><input type="number" step="any" id="kpi-target" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
+                </div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">PIC Penanggung Jawab *</label><select id="kpi-pic" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select></div>
+                <div class="pt-2 flex items-center justify-between">
+                    <button type="button" id="btn-delete-kpi" onclick="deleteKpi()" class="hidden text-xs font-bold text-rose-600 hover:underline cursor-pointer">Hapus KPI</button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('modal-kpi')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer">Simpan KPI</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-cloud-config" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 rounded-xl bg-sky-100 text-sky-700"><i data-lucide="cloud" class="w-5 h-5"></i></div>
+                    <div><h3 class="text-base font-extrabold text-slate-900">Pengaturan Sinkronisasi Real-Time</h3><p class="text-[11px] text-slate-500">Hubungkan semua HP & Laptop tim KFTD Sorong secara langsung</p></div>
+                </div>
+                <button onclick="closeModal('modal-cloud-config')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-4 text-xs">
+                <div id="cloud-status-banner" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <p class="font-extrabold">Status Koneksi Saat Ini: <span id="modal-cloud-mode-label">Memeriksa...</span></p>
+                    <p id="modal-cloud-desc" class="text-[11px] mt-1 text-emerald-700">Semua perubahan chat, tugas, jadwal, dan check-in otomatis tersinkronisasi.</p>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">ID Workspace Cabang (Room Code)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="custom-workspace-id" value="" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono bg-slate-50" placeholder="Otomatis mengikuti ID lingkungan aktif">
+                        <button type="button" onclick="copyShareWorkspaceLink()" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold rounded-xl cursor-pointer shrink-0">Salin Link Tim</button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Bagikan link ini ke HP/laptop tim agar semua masuk ke ruang data yang sama.</p>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Firebase Web Config JSON (Wajib jika dibuka di luar editor ini)</label>
+                    <textarea id="custom-firebase-json" rows="5" placeholder='{"apiKey": "AIza...", "authDomain": "...", "projectId": "..."}' class="w-full border border-slate-300 rounded-xl p-3 text-[11px] font-mono bg-slate-50 focus:bg-white"></textarea>
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Saat ini status <strong>Mode Lokal</strong> muncul karena browser belum menemukan konfigurasi Firebase aktif. Tempelkan JSON dari <em>Firebase Console &gt; Project Settings &gt; Your apps</em> lalu klik <strong>Simpan & Hubungkan</strong> agar berubah menjadi <strong>● Online Real-Time</strong>.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="seedInitialDataToCloud()" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-xl cursor-pointer">Isi / Reset Data Awal Sorong</button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3 py-2 text-slate-600 hover:bg-slate-100 font-bold rounded-xl cursor-pointer">Mode Default</button>
+                        <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-xs cursor-pointer">Simpan & Hubungkan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const LOCAL_STORAGE_KEY = 'kftd_sorong_cicle_workspace_v2';
+        const CUSTOM_FB_CONFIG_KEY = 'kftd_sorong_custom_fb_config';
+        const ACTIVE_USER_KEY = 'kftd_sorong_active_user_id';
+
+        const defaultMembers = [
+            { id: 'M1', name: 'Ihsan', role: 'Branch Manager (BM)', initials: 'IH', color: 'bg-sky-700' },
+            { id: 'M2', name: 'Ibu Wardah', role: 'Kepala Tata Usaha (KTU)', initials: 'IW', color: 'bg-emerald-600' },
+            { id: 'M3', name: 'Yohanes Kambu', role: 'Kepala Gudang & Logistik', initials: 'YK', color: 'bg-teal-600' },
+            { id: 'M4', name: 'Dian Pertiwi', role: 'Salesman RS & Apotek', initials: 'DP', color: 'bg-amber-500' },
+            { id: 'M5', name: 'Rizky Ramadhan', role: 'Inkaso & Admin Faktur', initials: 'RR', color: 'bg-indigo-600' },
+            { id: 'M6', name: 'Siti Nurhaliza', role: 'Apoteker Penanggung Jawab (APJ)', initials: 'SN', color: 'bg-rose-600' }
+        ];
+        const defaultChats = [
+            { id: 'C1', sender: 'Yohanes Kambu', role: 'Kepala Gudang & Logistik', initials: 'YK', color: 'bg-teal-600', text: 'Selamat pagi Pak Ihsan & tim, armada pengiriman rute RSUD Kab. Sorong (Aimas) sudah berangkat dengan dokumen Faktur & Cold Box terkalibrasi.', time: '08:15 WIT', createdAt: 1733962500000 },
+            { id: 'C2', sender: 'Ihsan', role: 'Branch Manager (BM)', initials: 'IH', color: 'bg-sky-700', text: 'Terima kasih Pak Yohanes. Pastikan BAST ditandatangani hari ini juga agar proses penagihan inkaso tidak tertunda.', time: '08:22 WIT', createdAt: 1733962920000 },
+            { id: 'C3', sender: 'Dian Pertiwi', role: 'Salesman RS & Apotek', initials: 'DP', color: 'bg-amber-500', text: 'Info tambahan: Apotek Kimia Farma Remu & Klinik Utama baru saja kirim PO obat ethical senilai Rp 92 Juta untuk pengiriman siang ini.', time: '08:40 WIT', createdAt: 1733964000000 }
+        ];
+        const defaultAnnouncements = [
+            { id: 'ANN-1', title: 'Target Penjualan & Distribusi Cabang Sorong Bulan Berjalan', author: 'Ihsan (Branch Manager)', date: 'Hari ini, 08:00 WIT', content: 'Fokus utama pekan ini adalah akselerasi realisasi faktur produk ethical & alkes rumah sakit rujukan serta menjaga rasio ketepatan pengiriman dalam kota di atas 95%.', comments: [{ author: 'Dian Pertiwi', text: 'Siap Pak Ihsan, hari ini jadwal kunjungan ke 4 RS & 6 Apotek pareto area Sorong Kota.', time: '08:12 WIT' }], createdAt: 1733961600000 },
+            { id: 'ANN-2', title: 'E-Katalog & Tender Alkes Hemodialisa RSUD Sele Be Solu', author: 'Ibu Wardah (KTU)', date: 'Kemarin, 15:30 WIT', content: 'Dokumen administrasi & penawaran harga paket e-Katalog sudah diverifikasi. Tim gudang harap menyiapkan alokasi buffer stok untuk pengiriman tahap pertama.', comments: [{ author: 'Yohanes Kambu', text: 'Noted Bu Wardah, slot rak karantina & area staging sudah kami siapkan.', time: 'Kemarin, 16:05 WIT' }], createdAt: 1733900000000 }
+        ];
+        const defaultSchedules = [
+            { id: 'SCH-1', dateLabel: 'Sab, 12 Des 2026', time: '09:00 WIT', title: 'Evaluasi Mingguan Capaian Sales & Piutang Cabang', category: 'Evaluasi Mingguan', createdAt: 1733965000000 },
+            { id: 'SCH-2', dateLabel: 'Sen, 14 Des 2026', time: '10:00 WIT', title: 'Kunjungan Klien RSUD & Apotek Jaringan Sorong', category: 'Kunjungan RS/Apotek', createdAt: 1733965100000 }
+        ];
+        const defaultTasks = [
+            { id: 'TSK-1', title: 'Pengiriman Obat & Vaksin Cold Chain RSUD Kab. Sorong', pic: 'Yohanes Kambu', tag: 'Gudang & Logistik', deadline: '2026-12-12', status: 'In Progress', sla: 'KUNING', progress: 80, createdAt: 1733960000000 },
+            { id: 'TSK-2', title: 'Penagihan Piutang Jatuh Tempo Outlet Apotek Sorong Timur', pic: 'Rizky Ramadhan', tag: 'TU & Keuangan', deadline: '2026-12-12', status: 'Review', sla: 'MERAH', progress: 65, createdAt: 1733960100000 },
+            { id: 'TSK-3', title: 'Follow-up PO Pareto & Paket Hemodialisa RS Swasta', pic: 'Dian Pertiwi', tag: 'Sales & Marketing', deadline: '2026-12-14', status: 'In Progress', sla: 'HIJAU', progress: 75, createdAt: 1733960200000 },
+            { id: 'TSK-4', title: 'Verifikasi Dokumen Kontrak Tender e-Katalog Alkes', pic: 'Ibu Wardah', tag: 'Tender & e-Katalog', deadline: '2026-12-15', status: 'In Progress', sla: 'HIJAU', progress: 85, createdAt: 1733960300000 },
+            { id: 'TSK-5', title: 'Rekonsiliasi Stok Near-ED (H-6 Bulan) & Kalibrasi Chiller', pic: 'Siti Nurhaliza', tag: 'Gudang & Logistik', deadline: '2026-12-12', status: 'Done', sla: 'HIJAU', progress: 100, createdAt: 1733960400000 }
+        ];
+        const defaultQuestions = [
+            { id: 'Q-1', prompt: 'Report harian dulu yuk — update progres & kendala lapangan hari ini', frequency: 'Harian • 09:00 WIT', responses: [{ memberId: 'M3', name: 'Yohanes Kambu', answer: 'Armada rute Aimas sudah jalan; antrean bongkar di gudang RSUD sekitar 25 menit.', time: '08:45 WIT' }] },
+            { id: 'Q-2', prompt: 'Report mingguan pencapaian target & aging stok', frequency: 'Mingguan • Setiap Sabtu', responses: [{ memberId: 'M2', name: 'Ibu Wardah', answer: 'Rekap faktur pajak & administrasi kendaraan operasional minggu ini sudah 95% rampung.', time: '08:30 WIT' }] }
+        ];
+        const defaultDocuments = [
+            { id: 'DOC-1', title: 'Google Sheets Dashboard Penjualan', type: 'Spreadsheet Live', updated: 'Update hari ini', url: 'https://docs.google.com/spreadsheets', content: 'Monitoring realisasi penjualan harian & MTD per salesman.' },
+            { id: 'DOC-2', title: 'SOP Gudang CDOB & Cold Chain', type: 'Dokumen Mutu', updated: 'Revisi 2026', url: '', content: 'Standar operasional penyimpanan suhu dingin (2°C–8°C).' }
+        ];
+        const defaultKpis = [
+            { id: 'KPI-1', title: 'Realisasi Penjualan MTD', category: 'Sales & Marketing', actual: 3.4, target: 4.5, unit: 'Miliar', pic: 'Dian Pertiwi', createdAt: 1733960000000 },
+            { id: 'KPI-2', title: 'Rasio Penagihan Piutang (Inkaso)', category: 'TU & Keuangan', actual: 82, target: 90, unit: '%', pic: 'Rizky Ramadhan', createdAt: 1733960100000 },
+            { id: 'KPI-3', title: 'Ketepatan Pengiriman (OTD)', category: 'Gudang & Logistik', actual: 94, target: 95, unit: '%', pic: 'Yohanes Kambu', createdAt: 1733960200000 },
+            { id: 'KPI-4', title: 'Akurasi Stok & CDOB', category: 'Gudang & Logistik', actual: 99.2, target: 100, unit: '%', pic: 'Siti Nurhaliza', createdAt: 1733960300000 },
+            { id: 'KPI-5', title: 'OTR (Outlet Transaction Rate)', category: 'Sales & Marketing', actual: 78, target: 85, unit: '%', pic: 'Dian Pertiwi', createdAt: 1733960400000 },
+            { id: 'KPI-6', title: 'ROA (Register Outlet Active)', category: 'Sales & Marketing', actual: 142, target: 160, unit: 'Outlet', pic: 'Dian Pertiwi', createdAt: 1733960500000 },
+            { id: 'KPI-7', title: 'Effective Call (EC)', category: 'Sales & Marketing', actual: 18, target: 20, unit: 'Call/Hari', pic: 'Dian Pertiwi', createdAt: 1733960600000 }
+        ];
+        const defaultColdChain = [
+            { id: 'CC-1', unit: 'Chiller Vaksin 1', temp: 4.1, time: '08:00 WIT', pic: 'Siti Nurhaliza', createdAt: 1733961000000 },
+            { id: 'CC-2', unit: 'Chiller Insulin 2', temp: 3.8, time: '08:05 WIT', pic: 'Siti Nurhaliza', createdAt: 1733961200000 }
+        ];
+        const defaultShipments = [
+            { id: 'SHP-1', route: 'Sorong Kota & Aimas (RSUD)', status: 'Dalam Perjalanan', time: '08:30 WIT', pic: 'Yohanes Kambu', createdAt: 1733962000000 },
+            { id: 'SHP-2', route: 'Kargo Laut Raja Ampat (Waisai)', status: 'Tertunda Cuaca', time: '09:00 WIT', pic: 'Yohanes Kambu', createdAt: 1733962100000 }
+        ];
+        const defaultNearEd = [
+            { id: 'NE-1', item: 'Ceftriaxone Inj 1g', batch: 'ED Mei 2027', qty: 45, status: 'Promo Bundling', createdAt: 1733963000000 },
+            { id: 'NE-2', item: 'Infus NaCl 0.9% 500ml', batch: 'ED Jun 2027', qty: 120, status: 'Tawarkan ke RS', createdAt: 1733963100000 }
+        ];
+
+        let appState = {
+            activeTeam: 'Operasional & Distribusi Sorong',
+            members: [...defaultMembers], chats: [...defaultChats], announcements: [...defaultAnnouncements],
+            schedules: [...defaultSchedules], tasks: [...defaultTasks], questions: [...defaultQuestions],
+            documents: [...defaultDocuments], kpis: [...defaultKpis], coldchain: [...defaultColdChain],
+            shipments: [...defaultShipments], neared: [...defaultNearEd]
+        };
+
+        let activeUserId = localStorage.getItem(ACTIVE_USER_KEY) || 'M1';
+        let db = null, auth = null, isCloudConnected = false, unsubscribeListeners = [], presenceInterval = null, onlineUsersMap = {};
+
+        function getActiveUser() { return appState.members.find(m => m.id === activeUserId) || appState.members[0] || defaultMembers[0]; }
+        function getWorkspaceId() {
+            const urlWs = new URLSearchParams(window.location.search).get('ws');
+            if (urlWs) return urlWs.trim();
+            const customVal = (document.getElementById('custom-workspace-id')?.value || '').trim();
+            return customVal || (typeof __app_id !== 'undefined' && __app_id ? __app_id : 'kftd-cabang-sorong');
+        }
+        window.copyShareWorkspaceLink = function() {
+            const wsId = getWorkspaceId();
+            const url = new URL(window.location.href);
+            url.searchParams.set('ws', wsId);
+            const ta = document.createElement('textarea');
+            ta.value = url.toString();
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Link ruang tim (' + wsId + ') berhasil disalin!');
+        };
+        function startPresenceHeartbeat(wsId) {
+            if (presenceInterval) clearInterval(presenceInterval);
+            const ping = () => {
+                if (isCloudConnected && db && auth?.currentUser) {
+                    setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'presence', activeUserId), { lastSeen: Date.now() }, { merge: true }).catch(() => {});
+                }
+            };
+            ping(); presenceInterval = setInterval(ping, 30000);
+        }
+        function updateSyncBadge(online, label, desc) {
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            const badge = document.getElementById('sync-status-badge');
+            const modalLabel = document.getElementById('modal-cloud-mode-label');
+            const modalDesc = document.getElementById('modal-cloud-desc');
+            const banner = document.getElementById('cloud-status-banner');
+            if (text) text.textContent = label;
+            if (modalLabel) modalLabel.textContent = label;
+            if (modalDesc && desc) modalDesc.textContent = desc;
+            if (online) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                if (badge) badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer';
+                if (banner) banner.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900';
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                if (badge) badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-all cursor-pointer';
+                if (banner) banner.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900';
+            }
+        }
+        async function initRealtimeEngine() {
+            unsubscribeListeners.forEach(fn => { try { fn(); } catch (e) {} });
+            unsubscribeListeners = [];
+            if (presenceInterval) { clearInterval(presenceInterval); presenceInterval = null; }
+            isCloudConnected = false;
+
+            const wsInput = document.getElementById('custom-workspace-id');
+            if (wsInput && !wsInput.value) wsInput.value = getWorkspaceId();
+
+            let fbConfig = null;
+            const customRaw = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+            if (customRaw) {
+                try { fbConfig = JSON.parse(customRaw); } catch (e) {}
+            } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try { fbConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config; } catch (e) {}
+            }
+
+            if (!fbConfig || !fbConfig.apiKey || !fbConfig.projectId) {
+                loadLocalFallback();
+                renderAll();
+                updateSyncBadge(false, '● Mode Lokal', 'Belum ada konfigurasi Firebase aktif. Data disimpan di browser ini. Tempelkan Firebase Config JSON di bawah untuk sinkronisasi online real-time.');
+                return;
+            }
+
+            try {
+                const existingApps = getApps();
+                if (existingApps.length) {
+                    await Promise.all(existingApps.map(a => deleteApp(a).catch(() => {})));
+                }
+                const app = initializeApp(fbConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                const initAuth = async () => {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                };
+                await initAuth();
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) return;
+                    isCloudConnected = true;
+                    const wsId = getWorkspaceId();
+                    updateSyncBadge(true, '● Online Real-Time', `Terhubung ke Cloud (${wsId}). Semua perubahan langsung tersinkronisasi ke seluruh tim.`);
+
+                    try {
+                        const membersSnap = await getDocs(collection(db, 'artifacts', wsId, 'public', 'data', 'members'));
+                        if (membersSnap.empty) await seedInitialDataToCloud(true);
+                    } catch (e) {}
+
+                    const cols = ['members', 'chats', 'announcements', 'schedules', 'tasks', 'questions', 'documents', 'kpis', 'coldchain', 'shipments', 'neared'];
+                    cols.forEach(colName => {
+                        const unsub = onSnapshot(collection(db, 'artifacts', wsId, 'public', 'data', colName), (snap) => {
+                            const items = [];
+                            snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                            items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                            appState[colName] = items;
+                            renderAll();
+                        }, () => {});
+                        unsubscribeListeners.push(unsub);
+                    });
+
+                    const presenceUnsub = onSnapshot(collection(db, 'artifacts', wsId, 'public', 'data', 'presence'), (snap) => {
+                        const now = Date.now();
+                        onlineUsersMap = {};
+                        snap.forEach(d => {
+                            const data = d.data();
+                            if (data?.lastSeen && now - data.lastSeen < 120000) onlineUsersMap[d.id] = true;
+                        });
+                        const countEl = document.getElementById('online-users-count');
+                        if (countEl) countEl.textContent = `${Math.max(1, Object.keys(onlineUsersMap).length)} Online`;
+                        renderMembersHeader();
+                    }, () => {});
+                    unsubscribeListeners.push(presenceUnsub);
+
+                    startPresenceHeartbeat(wsId);
+                });
+            } catch (e) {
+                loadLocalFallback();
+                renderAll();
+                updateSyncBadge(false, '● Mode Lokal', 'Gagal terhubung ke Firebase. Beralih otomatis ke penyimpanan lokal.');
+            }
+        }
+        async function seedInitialDataToCloud(silent = false) {
+            if (!isCloudConnected || !db) {
+                appState = { activeTeam: 'Operasional & Distribusi Sorong', members: [...defaultMembers], chats: [...defaultChats], announcements: [...defaultAnnouncements], schedules: [...defaultSchedules], tasks: [...defaultTasks], questions: [...defaultQuestions], documents: [...defaultDocuments], kpis: [...defaultKpis], coldchain: [...defaultColdChain], shipments: [...defaultShipments], neared: [...defaultNearEd] };
+                saveLocalFallback(); renderAll(); if (!silent) showToast('Data awal dimuat ulang (Mode Lokal).'); return;
+            }
+            const wsId = getWorkspaceId(), w = [];
+            defaultMembers.forEach((m, i) => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'members', m.id), { ...m, createdAt: 1733900000000 + i })));
+            defaultChats.forEach(c => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'chats', c.id), c)));
+            defaultAnnouncements.forEach(a => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'announcements', a.id), a)));
+            defaultSchedules.forEach(s => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'schedules', s.id), s)));
+            defaultTasks.forEach(t => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'tasks', t.id), t)));
+            defaultQuestions.forEach((q, i) => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'questions', q.id), { ...q, createdAt: 1733900000000 + i })));
+            defaultDocuments.forEach((d, i) => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'documents', d.id), { ...d, createdAt: 1733900000000 + i })));
+            defaultKpis.forEach(k => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'kpis', k.id), k)));
+            defaultColdChain.forEach(c => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'coldchain', c.id), c)));
+            defaultShipments.forEach(s => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'shipments', s.id), s)));
+            defaultNearEd.forEach(n => w.push(setDoc(doc(db, 'artifacts', wsId, 'public', 'data', 'neared', n.id), n)));
+            await Promise.all(w);
+            if (!silent) showToast('Data awal disinkronkan ke Cloud!');
+        }
+        function loadLocalFallback() { try { const p = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)); if (p) appState = { ...appState, ...p }; } catch (e) {} }
+        function saveLocalFallback() { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); }
+        async function dbSaveDoc(colName, docId, data) {
+            if (isCloudConnected && db && auth?.currentUser) await setDoc(doc(db, 'artifacts', getWorkspaceId(), 'public', 'data', colName, docId), data, { merge: true });
+            else { const i = appState[colName].findIndex(x => x.id === docId); if (i >= 0) appState[colName][i] = { ...appState[colName][i], ...data }; else appState[colName].push({ id: docId, ...data }); saveLocalFallback(); renderAll(); }
+        }
+        async function dbRemoveDoc(colName, docId) {
+            if (isCloudConnected && db && auth?.currentUser) await deleteDoc(doc(db, 'artifacts', getWorkspaceId(), 'public', 'data', colName, docId));
+            else { appState[colName] = appState[colName].filter(x => x.id !== docId); saveLocalFallback(); renderAll(); }
+        }
+        function renderAll() {
+            document.getElementById('badge-total-tasks').textContent = appState.tasks.length;
+            renderUserSwitcher(); renderMembersHeader(); renderSmartReminder(); renderKpiSection(); renderChatCard();
+            renderAnnouncementsCard(); renderSchedulesCard(); renderTasksCard(); renderQuestionsCard(); renderDocsCard();
+            renderKanbanBoard(); renderFarmasiSection(); renderLeaderboard(); lucide.createIcons();
+        }
+        function renderUserSwitcher() {
+            const sel = document.getElementById('current-user-selector');
+            if (sel) sel.innerHTML = appState.members.map(m => `<option value="${m.id}" ${m.id === activeUserId ? 'selected' : ''}>👤 ${m.name} (${m.role.split(' ')[0]})</option>`).join('');
+        }
+        window.switchActiveUser = function(id) { activeUserId = id; localStorage.setItem(ACTIVE_USER_KEY, id); if (isCloudConnected) startPresenceHeartbeat(getWorkspaceId()); renderAll(); showToast(`Aktif sebagai: ${getActiveUser().name}`); };
+        window.switchMainTab = function(tabName) {
+            ['ringkasan', 'tugas', 'komunikasi', 'jadwal_checkin', 'dokumen', 'kpi', 'farmasi', 'leaderboard'].forEach(v => {
+                const el = document.getElementById('view-' + v), btn = document.getElementById('tab-btn-' + v);
+                if (!el || !btn) return;
+                if (v === tabName) { el.classList.remove('hidden'); btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white shadow-xs transition-all cursor-pointer shrink-0'; }
+                else { el.classList.add('hidden'); btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0'; }
+            });
+            lucide.createIcons();
+        };
+        function renderMembersHeader() {
+            document.getElementById('header-members-list').innerHTML = appState.members.map(m => {
+                const isOnline = Boolean(onlineUsersMap[m.id]) || m.id === activeUserId;
+                return `<div title="${m.name} — ${m.role}" class="relative w-8 h-8 rounded-full ${m.color} text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-2xs select-none">${m.initials}${isOnline ? '<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white"></span>' : ''}</div>`;
+            }).join('');
+        }
+        function buildChatListHTML(messages) {
+            const me = getActiveUser();
+            return messages.map(msg => msg.sender === me.name
+                ? `<div class="flex flex-col items-end"><div class="bubble-sent px-3.5 py-2 max-w-[85%] shadow-2xs"><p class="text-xs font-medium">${msg.text}</p></div><span class="text-[10px] text-slate-400 mt-0.5 mr-1">${msg.sender} • ${msg.time}</span></div>`
+                : `<div class="flex items-start gap-2"><div class="w-6 h-6 rounded-full ${msg.color || 'bg-sky-600'} text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${msg.initials || 'TM'}</div><div class="flex flex-col items-start max-w-[82%]"><div class="bubble-received px-3.5 py-2"><span class="text-[10px] font-extrabold text-sky-700">${msg.sender}</span><p class="text-xs">${msg.text}</p></div><span class="text-[10px] text-slate-400 mt-0.5 ml-1">${msg.time}</span></div></div>`
+            ).join('');
+        }
+        function renderChatCard() {
+            const html = buildChatListHTML(appState.chats);
+            ['card-chat-messages', 'tab-chat-messages', 'full-chat-messages'].forEach(id => { const el = document.getElementById(id); if (el) { el.innerHTML = html; el.scrollTop = el.scrollHeight; } });
+        }
+        async function postChatMessage(text) {
+            if (!text) return; const u = getActiveUser();
+            await dbSaveDoc('chats', 'C-' + Date.now(), { sender: u.name, role: u.role, initials: u.initials, color: u.color, text, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIT', createdAt: Date.now() });
+        }
+        window.sendQuickChat = async e => { e.preventDefault(); const i = document.getElementById('quick-chat-input'); await postChatMessage(i.value.trim()); i.value = ''; };
+        window.sendTabChat = async e => { e.preventDefault(); const i = document.getElementById('tab-chat-input'); await postChatMessage(i.value.trim()); i.value = ''; };
+        function renderAnnouncementsCard() {
+            const html = appState.announcements.map(ann => `<div onclick="openAnnouncementDetail('${ann.id}')" class="p-3 rounded-xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200/80 cursor-pointer"><div class="flex items-start justify-between gap-2"><h3 class="text-xs font-extrabold text-slate-900 line-clamp-1">${ann.title}</h3><span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200">${(ann.comments || []).length}</span></div><p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${ann.content}</p><div class="mt-1.5 flex justify-between text-[10px] text-slate-400 font-semibold"><span>Oleh: ${ann.author}</span><span>${ann.date}</span></div></div>`).join('');
+            ['card-announcements-list', 'tab-announcements-list'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+        }
+        function renderSchedulesCard() {
+            const html = appState.schedules.map(sch => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3"><div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center shrink-0"><i data-lucide="calendar" class="w-4 h-4"></i></div><div class="flex-1 min-w-0"><div class="flex justify-between gap-2"><span class="text-[11px] font-extrabold text-sky-700">${sch.dateLabel} • ${sch.time}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${sch.category}</span></div><h4 class="text-xs font-bold text-slate-900 mt-1">${sch.title}</h4></div></div>`).join('');
+            ['card-schedules-list', 'tab-schedules-list'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+        }
+        function getSlaBadge(sla, dl) {
+            const n = (sla || '').toUpperCase();
+            if (n === 'MERAH') return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800">🔴 ${dl}</span>`;
+            if (n === 'KUNING') return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">🟡 ${dl}</span>`;
+            return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">🟢 ${dl}</span>`;
+        }
+        function getTagStyle(tag) { return { 'Gudang & Logistik': 'bg-teal-100 text-teal-800', 'Sales & Marketing': 'bg-sky-100 text-sky-800', 'TU & Keuangan': 'bg-indigo-100 text-indigo-800', 'Tender & e-Katalog': 'bg-amber-100 text-amber-800' }[tag] || 'bg-slate-100 text-slate-700'; }
+        function renderTasksCard() {
+            document.getElementById('card-tasks-list').innerHTML = appState.tasks.map(t => {
+                const m = appState.members.find(x => x.name === t.pic) || { initials: 'TM', color: 'bg-slate-600' };
+                return `<div onclick="openEditTaskModal('${t.id}')" class="p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 cursor-pointer"><div class="flex justify-between gap-2 mb-1.5"><h4 class="text-xs font-extrabold text-slate-900 line-clamp-1">${t.title}</h4><span class="text-[10px] font-bold text-slate-600">${t.progress}%</span></div><div class="flex flex-wrap justify-between gap-2"><div class="flex gap-1.5">${getSlaBadge(t.sla, t.deadline)}<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${getTagStyle(t.tag)}">${t.tag}</span></div><div class="flex items-center gap-1.5"><span class="text-[10px] font-semibold text-slate-500">${t.status}</span><div class="w-5 h-5 rounded-full ${m.color} text-white text-[9px] font-extrabold flex items-center justify-center">${m.initials}</div></div></div></div>`;
+            }).join('');
+        }
+        function renderQuestionsCard() {
+            const html = appState.questions.map(q => {
+                const res = q.responses || [];
+                return `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"><div class="flex justify-between gap-2 mb-1"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">${q.frequency}</span><span class="text-[10px] font-bold text-slate-500">${res.length}/${appState.members.length} sudah isi</span></div><p class="text-xs font-extrabold text-slate-900 mb-2.5">${q.prompt}</p><div class="flex justify-between items-center"><div class="flex -space-x-1.5">${res.map(r => `<div class="w-6 h-6 rounded-full bg-sky-600 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white">${r.name.slice(0,2).toUpperCase()}</div>`).join('')}</div><button onclick="openCheckinModal('${q.id}')" class="px-3 py-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-[11px] rounded-lg cursor-pointer">Isi Laporan</button></div></div>`;
+            }).join('');
+            ['card-questions-list', 'tab-questions-list'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+        }
+        function renderDocsCard() {
+            const html = appState.documents.map(doc => `<div onclick="openDocPreview('${doc.id}')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200/80 cursor-pointer flex flex-col justify-between"><div class="flex items-center gap-2 mb-1.5"><div class="p-1.5 rounded-lg bg-amber-100 text-amber-800"><i data-lucide="${doc.url ? 'external-link' : 'folder'}" class="w-4 h-4"></i></div><span class="text-[10px] font-bold text-slate-400 truncate">${doc.type}</span></div><h4 class="text-xs font-extrabold text-slate-900 line-clamp-2">${doc.title}</h4><span class="text-[10px] text-slate-400 mt-1.5">${doc.updated}</span></div>`).join('');
+            ['card-docs-grid', 'tab-docs-grid'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+        }
+        function renderKpiSection() {
+            const kpis = appState.kpis || [], summaryGrid = document.getElementById('ringkasan-kpi-grid'), tabGrid = document.getElementById('tab-kpi-grid');
+            const getPct = (a, t) => t > 0 ? Math.min(100, Math.round((Number(a) / Number(t)) * 100)) : 0;
+            const getCol = p => p >= 90 ? { bar: 'bg-emerald-500', text: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200' } : p >= 75 ? { bar: 'bg-amber-400', text: 'text-amber-800', bg: 'bg-amber-50 border-amber-200' } : { bar: 'bg-rose-500', text: 'text-rose-700', bg: 'bg-rose-50 border-rose-200' };
+            if (summaryGrid) summaryGrid.innerHTML = kpis.slice(0, 7).map(k => { const p = getPct(k.actual, k.target), c = getCol(p); return `<div onclick="openEditKpiModal('${k.id}')" class="p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 cursor-pointer"><div class="flex justify-between gap-2 mb-1"><span class="text-[11px] font-bold text-slate-600 line-clamp-1">${k.title}</span><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md border ${c.bg} ${c.text}">${p}%</span></div><div class="text-sm font-extrabold text-slate-900 mb-1.5">${k.actual} <span class="text-[11px] font-semibold text-slate-400">/ ${k.target} ${k.unit}</span></div><div class="w-full bg-slate-200/80 rounded-full h-1.5"><div class="${c.bar} h-1.5 rounded-full" style="width:${p}%"></div></div></div>`; }).join('');
+            if (tabGrid) tabGrid.innerHTML = kpis.map(k => { const p = getPct(k.actual, k.target), c = getCol(p); return `<div onclick="openEditKpiModal('${k.id}')" class="cicle-card p-5 cursor-pointer hover:border-sky-300"><div class="flex justify-between mb-2"><div><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${getTagStyle(k.category)}">${k.category}</span><h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${k.title}</h3></div><span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${c.bg} ${c.text}">${p}% Tercapai</span></div><div class="flex items-baseline gap-1.5 my-2.5"><span class="text-2xl font-extrabold text-slate-900">${k.actual}</span><span class="text-xs font-semibold text-slate-500">dari target ${k.target} ${k.unit}</span></div><div class="w-full bg-slate-100 rounded-full h-2.5 mb-3"><div class="${c.bar} h-2.5 rounded-full" style="width:${p}%"></div></div><div class="flex justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100"><span>PIC: <strong class="text-slate-700">${k.pic}</strong></span><span class="text-sky-600 font-bold">Klik untuk update</span></div></div>`; }).join('');
+        }
+        window.renderKanbanBoard = function() {
+            const ft = document.getElementById('kanban-filter-tag').value;
+            const cols = { 'To Do': document.getElementById('kb-col-todo'), 'In Progress': document.getElementById('kb-col-progress'), 'Review': document.getElementById('kb-col-review'), 'Done': document.getElementById('kb-col-done') };
+            Object.values(cols).forEach(c => { if (c) c.innerHTML = ''; });
+            const cnt = { 'To Do': 0, 'In Progress': 0, 'Review': 0, 'Done': 0 };
+            appState.tasks.filter(t => ft === 'ALL' || t.tag === ft).forEach(t => {
+                const m = appState.members.find(x => x.name === t.pic) || { initials: 'TM', color: 'bg-slate-600' }, k = cols[t.status] ? t.status : 'To Do'; cnt[k]++;
+                cols[k].innerHTML += `<div onclick="openEditTaskModal('${t.id}')" class="bg-white p-3.5 rounded-xl border border-slate-200 cursor-pointer"><div class="flex justify-between mb-2"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${getTagStyle(t.tag)}">${t.tag}</span><span class="text-[10px] font-bold text-slate-600">${t.progress}%</span></div><h4 class="text-xs font-extrabold text-slate-900 mb-2">${t.title}</h4><div class="w-full bg-slate-100 rounded-full h-1.5 mb-2.5"><div class="bg-sky-600 h-1.5 rounded-full" style="width:${t.progress}%"></div></div><div class="flex justify-between pt-2 border-t border-slate-100">${getSlaBadge(t.sla, t.deadline)}<div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-slate-600">${t.pic.split(' ')[0]}</span><div class="w-6 h-6 rounded-full ${m.color} text-white text-[9px] font-extrabold flex items-center justify-center">${m.initials}</div></div></div></div>`;
+            });
+            document.getElementById('kb-count-todo').textContent = cnt['To Do']; document.getElementById('kb-count-progress').textContent = cnt['In Progress']; document.getElementById('kb-count-review').textContent = cnt['Review']; document.getElementById('kb-count-done').textContent = cnt['Done'];
+        };
+        function renderSmartReminder() {
+            const b = document.getElementById('smart-reminder-banner'); if (!b) return;
+            const red = appState.tasks.filter(t => t.sla === 'MERAH' && t.status !== 'Done').length;
+            if (!red) { b.classList.add('hidden'); return; }
+            b.classList.remove('hidden');
+            b.innerHTML = `<div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap justify-between items-center gap-2 text-xs text-rose-900"><span class="font-bold">Smart Reminder: ${red} tugas prioritas Merah perlu tindak lanjut segera.</span><button onclick="switchMainTab('tugas')" class="px-3 py-1 bg-rose-600 text-white font-bold rounded-lg cursor-pointer">Lihat Tugas</button></div>`;
+        }
+        function renderFarmasiSection() {
+            const cc = document.getElementById('coldchain-list'), sh = document.getElementById('shipments-list'), ne = document.getElementById('neared-list');
+            if (cc) cc.innerHTML = (appState.coldchain || []).map(c => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between text-xs"><div><div class="font-extrabold">${c.unit}</div><div class="text-[10px] text-slate-500">${c.pic} • ${c.time}</div></div><span class="px-2.5 py-1 rounded-full font-extrabold ${c.temp >= 2 && c.temp <= 8 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${c.temp}°C</span></div>`).join('');
+            if (sh) sh.innerHTML = (appState.shipments || []).map(s => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between text-xs"><div><div class="font-extrabold">${s.route}</div><div class="text-[10px] text-slate-500">PIC: ${s.pic} • ${s.time}</div></div><span class="px-2.5 py-1 rounded-full font-extrabold bg-sky-100 text-sky-800">${s.status}</span></div>`).join('');
+            if (ne) ne.innerHTML = (appState.neared || []).map(n => `<div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 flex justify-between text-xs"><div><div class="font-extrabold">${n.item}</div><div class="text-[11px] font-semibold text-amber-900">${n.batch} • ${n.qty} Box</div></div><button onclick="deleteNearEd('${n.id}')" class="text-slate-400 hover:text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`).join('');
+        }
+        window.handleAddColdChain = async e => { e.preventDefault(); await dbSaveDoc('coldchain', 'CC-' + Date.now(), { unit: document.getElementById('cc-unit').value, temp: Number(document.getElementById('cc-temp').value), time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIT', pic: getActiveUser().name, createdAt: Date.now() }); e.target.reset(); showToast('Suhu Cold Chain dicatat!'); };
+        window.handleAddShipment = async e => { e.preventDefault(); await dbSaveDoc('shipments', 'SHP-' + Date.now(), { route: document.getElementById('ship-route').value, status: document.getElementById('ship-status').value, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIT', pic: getActiveUser().name, createdAt: Date.now() }); e.target.reset(); showToast('Status ekspedisi diperbarui!'); };
+        window.handleAddNearEd = async e => { e.preventDefault(); await dbSaveDoc('neared', 'NE-' + Date.now(), { item: document.getElementById('ne-item').value, batch: document.getElementById('ne-batch').value, qty: Number(document.getElementById('ne-qty').value), status: 'Tawarkan ke Sales', createdAt: Date.now() }); e.target.reset(); showToast('Item Near-ED ditambahkan!'); };
+        window.deleteNearEd = async id => { await dbRemoveDoc('neared', id); showToast('Item Near-ED dihapus.'); };
+        function renderLeaderboard() {
+            const g = document.getElementById('leaderboard-grid'); if (!g) return;
+            g.innerHTML = appState.members.map((m, i) => {
+                const mt = appState.tasks.filter(t => t.pic === m.name), dn = mt.filter(t => t.status === 'Done').length, avg = mt.length ? Math.round(mt.reduce((s, t) => s + Number(t.progress || 0), 0) / mt.length) : 0;
+                return `<div class="cicle-card p-5 flex flex-col gap-3"><div class="flex justify-between items-center"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full ${m.color} text-white font-extrabold flex items-center justify-center">${m.initials}</div><div><div class="text-sm font-extrabold">${m.name}</div><div class="text-[11px] text-slate-500">${m.role}</div></div></div><span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">#${i + 1}</span></div><div class="grid grid-cols-2 gap-2 text-center bg-slate-50 p-2.5 rounded-xl"><div><div class="text-sm font-extrabold">${dn}/${mt.length}</div><div class="text-[10px] text-slate-500">Tugas Done</div></div><div><div class="text-sm font-extrabold text-sky-700">${avg}%</div><div class="text-[10px] text-slate-500">Rata-rata</div></div></div></div>`;
+            }).join('');
+        }
+        window.exportReportCSV = function() {
+            const csv = [['Judul', 'PIC', 'Kategori', 'Deadline', 'Status', 'SLA', 'Progres'], ...appState.tasks.map(t => [`"${t.title}"`, t.pic, t.tag, t.deadline, t.status, t.sla, t.progress])].map(r => r.join(',')).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'laporan_kftd_sorong.csv'; a.click(); showToast('Laporan CSV diunduh!');
+        };
+        window.closeModal = id => document.getElementById(id).classList.add('hidden');
+        window.openCloudConfigModal = () => { const el = document.getElementById('custom-firebase-json'); if (el) el.value = localStorage.getItem(CUSTOM_FB_CONFIG_KEY) || ''; document.getElementById('modal-cloud-config').classList.remove('hidden'); lucide.createIcons(); };
+        globalThis.openCloudConfigModal = window.openCloudConfigModal;
+        window.saveCustomFirebaseConfig = async () => {
+            const r = (document.getElementById('custom-firebase-json')?.value || '').trim();
+            if (r) { try { localStorage.setItem(CUSTOM_FB_CONFIG_KEY, JSON.stringify(JSON.parse(r))); } catch (e) { showToast('JSON tidak valid.'); return; } } else localStorage.removeItem(CUSTOM_FB_CONFIG_KEY);
+            closeModal('modal-cloud-config'); await initRealtimeEngine(); showToast('Koneksi diperbarui.');
+        };
+        window.clearCustomFirebaseConfig = async () => { localStorage.removeItem(CUSTOM_FB_CONFIG_KEY); closeModal('modal-cloud-config'); await initRealtimeEngine(); };
+        window.seedInitialDataToCloud = async () => { await seedInitialDataToCloud(false); closeModal('modal-cloud-config'); };
+        window.openMemberModal = () => document.getElementById('modal-member').classList.remove('hidden');
+        window.handleAddMember = async e => { e.preventDefault(); const n = document.getElementById('member-name').value.trim(); await dbSaveDoc('members', 'M-' + Date.now(), { name: n, role: document.getElementById('member-role').value.trim(), color: document.getElementById('member-color').value, initials: n.slice(0, 2).toUpperCase(), createdAt: Date.now() }); closeModal('modal-member'); showToast('Anggota ditambahkan!'); };
+        window.openFullChatModal = () => { document.getElementById('full-chat-sender').innerHTML = appState.members.map(m => `<option value="${m.id}">${m.name}</option>`).join(''); renderChatCard(); document.getElementById('modal-full-chat').classList.remove('hidden'); };
+        window.sendFullChat = async e => { e.preventDefault(); const i = document.getElementById('full-chat-input'); await postChatMessage(i.value.trim()); i.value = ''; };
+        window.openAnnouncementDetail = id => { const a = appState.announcements.find(x => x.id === id); if (!a) return; document.getElementById('announcement-modal-body').innerHTML = `<h3 class="text-base font-extrabold">${a.title}</h3><p class="text-[11px] text-slate-500">Oleh ${a.author} • ${a.date}</p><div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 text-xs">${a.content}</div><form onsubmit="addAnnouncementReply(event,'${a.id}')" class="flex gap-2 pt-2"><input id="ann-reply-input" required placeholder="Tulis balasan..." class="flex-1 border rounded-xl px-3 py-2 text-xs"><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Balas</button></form>`; document.getElementById('modal-announcement').classList.remove('hidden'); };
+        window.addAnnouncementReply = async (e, id) => { e.preventDefault(); const a = appState.announcements.find(x => x.id === id); if (!a) return; const c = [...(a.comments || []), { author: getActiveUser().name, text: document.getElementById('ann-reply-input').value, time: 'Baru saja' }]; await dbSaveDoc('announcements', id, { comments: c }); a.comments = c; openAnnouncementDetail(id); };
+        window.openNewAnnouncementModal = () => { document.getElementById('announcement-modal-body').innerHTML = `<form onsubmit="handleCreateAnnouncement(event)" class="space-y-3"><h3 class="text-base font-extrabold">Buat Pengumuman</h3><input id="new-ann-title" required placeholder="Judul" class="w-full border rounded-xl px-3 py-2 text-xs"><textarea id="new-ann-content" rows="3" required placeholder="Isi pengumuman" class="w-full border rounded-xl px-3 py-2 text-xs"></textarea><button type="submit" class="px-4 py-2 bg-amber-400 font-extrabold text-xs rounded-xl">Publikasikan</button></form>`; document.getElementById('modal-announcement').classList.remove('hidden'); };
+        window.handleCreateAnnouncement = async e => { e.preventDefault(); await dbSaveDoc('announcements', 'ANN-' + Date.now(), { title: document.getElementById('new-ann-title').value, content: document.getElementById('new-ann-content').value, author: getActiveUser().name, date: 'Hari ini', comments: [], createdAt: Date.now() }); closeModal('modal-announcement'); showToast('Pengumuman dipublikasikan!'); };
+        window.openNewScheduleModal = () => document.getElementById('modal-schedule').classList.remove('hidden');
+        window.handleAddSchedule = async e => { e.preventDefault(); await dbSaveDoc('schedules', 'SCH-' + Date.now(), { title: document.getElementById('sched-title').value, dateLabel: document.getElementById('sched-date').value, time: document.getElementById('sched-time').value, category: document.getElementById('sched-cat').value, createdAt: Date.now() }); closeModal('modal-schedule'); showToast('Jadwal ditambahkan!'); };
+        window.openNewTaskModal = () => { document.getElementById('task-pic').innerHTML = appState.members.map(m => `<option value="${m.name}">${m.name}</option>`).join(''); document.getElementById('task-edit-id').value = ''; document.getElementById('modal-task').classList.remove('hidden'); };
+        window.openEditTaskModal = id => { const t = appState.tasks.find(x => x.id === id); if (!t) return; document.getElementById('task-pic').innerHTML = appState.members.map(m => `<option value="${m.name}">${m.name}</option>`).join(''); document.getElementById('task-edit-id').value = t.id; document.getElementById('task-title').value = t.title; document.getElementById('task-pic').value = t.pic; document.getElementById('task-tag').value = t.tag; document.getElementById('task-deadline').value = t.deadline; document.getElementById('task-status').value = t.status; document.getElementById('task-sla').value = t.sla; document.getElementById('task-progress').value = t.progress; document.getElementById('task-progress-label').textContent = t.progress + '%'; document.getElementById('btn-delete-task').classList.remove('hidden'); document.getElementById('modal-task').classList.remove('hidden'); };
+        window.handleSaveTask = async e => { e.preventDefault(); const id = document.getElementById('task-edit-id').value || ('TSK-' + Date.now()), p = Number(document.getElementById('task-progress').value); await dbSaveDoc('tasks', id, { title: document.getElementById('task-title').value, pic: document.getElementById('task-pic').value, tag: document.getElementById('task-tag').value, deadline: document.getElementById('task-deadline').value, status: p === 100 ? 'Done' : document.getElementById('task-status').value, sla: document.getElementById('task-sla').value, progress: p, createdAt: Date.now() }); closeModal('modal-task'); showToast('Tugas disimpan!'); };
+        window.deleteTask = async () => { await dbRemoveDoc('tasks', document.getElementById('task-edit-id').value); closeModal('modal-task'); showToast('Tugas dihapus.'); };
+        window.openCheckinModal = id => { const q = appState.questions.find(x => x.id === id); if (!q) return; document.getElementById('checkin-modal-body').innerHTML = `<h3 class="text-base font-extrabold">${q.prompt}</h3><form onsubmit="submitCheckinAnswer(event,'${q.id}')" class="space-y-2"><textarea id="checkin-answer-input" rows="2" required placeholder="Progres hari ini..." class="w-full border rounded-xl p-2 text-xs"></textarea><button type="submit" class="w-full py-2 bg-amber-400 font-extrabold text-xs rounded-xl">Kirim Check-in</button></form>`; document.getElementById('modal-checkin').classList.remove('hidden'); };
+        window.submitCheckinAnswer = async (e, id) => { e.preventDefault(); const q = appState.questions.find(x => x.id === id), u = getActiveUser(); if (!q) return; await dbSaveDoc('questions', id, { responses: [{ memberId: u.id, name: u.name, answer: document.getElementById('checkin-answer-input').value, time: 'Baru saja' }, ...(q.responses || [])] }); closeModal('modal-checkin'); showToast('Check-in terkirim!'); };
+        window.openDocPreview = id => { const d = appState.documents.find(x => x.id === id); if (!d) return; document.getElementById('doc-modal-title').textContent = d.title; document.getElementById('doc-modal-body').innerHTML = `<p class="text-xs text-slate-700 mb-3">${d.content}</p>${d.url ? `<a href="${d.url}" target="_blank" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Buka Link</a>` : ''}`; document.getElementById('modal-doc').classList.remove('hidden'); };
+        window.openNewDocModal = () => { document.getElementById('doc-modal-title').textContent = 'Tambah Dokumen'; document.getElementById('doc-modal-body').innerHTML = `<form onsubmit="handleAddDoc(event)" class="space-y-3"><input id="new-doc-title" required placeholder="Judul Dokumen" class="w-full border rounded-xl px-3 py-2 text-xs"><input id="new-doc-url" placeholder="URL (opsional)" class="w-full border rounded-xl px-3 py-2 text-xs"><textarea id="new-doc-content" required placeholder="Ringkasan" class="w-full border rounded-xl px-3 py-2 text-xs"></textarea><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Simpan</button></form>`; document.getElementById('modal-doc').classList.remove('hidden'); };
+        window.handleAddDoc = async e => { e.preventDefault(); await dbSaveDoc('documents', 'DOC-' + Date.now(), { title: document.getElementById('new-doc-title').value, type: 'Dokumen', url: document.getElementById('new-doc-url').value, content: document.getElementById('new-doc-content').value, updated: 'Baru saja', createdAt: Date.now() }); closeModal('modal-doc'); showToast('Dokumen ditambahkan!'); };
+        window.openNewKpiModal = () => { document.getElementById('kpi-pic').innerHTML = appState.members.map(m => `<option value="${m.name}">${m.name}</option>`).join(''); document.getElementById('kpi-edit-id').value = ''; document.getElementById('modal-kpi').classList.remove('hidden'); };
+        window.openEditKpiModal = id => { const k = appState.kpis.find(x => x.id === id); if (!k) return; document.getElementById('kpi-pic').innerHTML = appState.members.map(m => `<option value="${m.name}">${m.name}</option>`).join(''); document.getElementById('kpi-edit-id').value = k.id; document.getElementById('kpi-title').value = k.title; document.getElementById('kpi-category').value = k.category; document.getElementById('kpi-unit').value = k.unit; document.getElementById('kpi-actual').value = k.actual; document.getElementById('kpi-target').value = k.target; document.getElementById('kpi-pic').value = k.pic; document.getElementById('btn-delete-kpi').classList.remove('hidden'); document.getElementById('modal-kpi').classList.remove('hidden'); };
+        window.handleSaveKpi = async e => { e.preventDefault(); const id = document.getElementById('kpi-edit-id').value || ('KPI-' + Date.now()); await dbSaveDoc('kpis', id, { title: document.getElementById('kpi-title').value, category: document.getElementById('kpi-category').value, unit: document.getElementById('kpi-unit').value, actual: Number(document.getElementById('kpi-actual').value), target: Number(document.getElementById('kpi-target').value), pic: document.getElementById('kpi-pic').value, createdAt: Date.now() }); closeModal('modal-kpi'); showToast('KPI disimpan!'); };
+        window.deleteKpi = async () => { await dbRemoveDoc('kpis', document.getElementById('kpi-edit-id').value); closeModal('modal-kpi'); showToast('KPI dihapus.'); };
+        window.copyDailyWaSummary = function() {
+            const ta = document.createElement('textarea'); ta.value = `*LAPORAN KFTD CABANG SORONG*\nTotal Tugas: ${appState.tasks.length}\n`; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('Ringkasan WA disalin!');
+        };
+        function showToast(msg) {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            const t = document.createElement('div'); t.className = 'bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg'; t.textContent = msg; c.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+        window.toggleFullscreen = function() {
+            const btn = document.getElementById('btn-fullscreen');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    if (btn) btn.innerHTML = '<i data-lucide="minimize" class="w-4 h-4"></i>';
+                    lucide.createIcons();
+                }).catch(() => showToast('Browser membatasi mode layar penuh otomatis.'));
+            } else {
+                document.exitFullscreen().then(() => {
+                    if (btn) btn.innerHTML = '<i data-lucide="maximize" class="w-4 h-4"></i>';
+                    lucide.createIcons();
+                });
+            }
+        };
+        window.onload = () => initRealtimeEngine();
+    </script>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+</body>
+</html>
