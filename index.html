@@ -302,16 +302,21 @@
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900">Papan Tugas Tim — <span id="kanban-team-title" class="text-sky-600">Operasional & Distribusi Sorong</span></h2>
-                        <p class="text-xs text-slate-500">Seluruh tugas & PIC tampil lengkap dan tersinkronisasi real-time ke semua anggota.</p>
+                        <p class="text-xs text-slate-500">Seluruh tugas harian per divisi & PIC tampil lengkap dan tersinkronisasi real-time ke semua anggota.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="kanban-filter-tag" onchange="renderKanbanBoard()" class="bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-3 py-2 focus:outline-none">
                             <option value="ALL">Semua Divisi</option>
+                            <option value="Branch Manager">Branch Manager</option>
                             <option value="Sales & Marketing">Sales & Marketing</option>
                             <option value="Gudang & Logistik">Gudang & Logistik</option>
                             <option value="TU & Keuangan">TU & Keuangan</option>
+                            <option value="Sarana & Aset">Sarana & Aset</option>
                             <option value="Tender & e-Katalog">Tender & e-Katalog</option>
                         </select>
+                        <button type="button" onclick="seedDivisionDailyTasks()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold rounded-xl cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Sinkron Checklist Divisi</span>
+                        </button>
                         <button type="button" onclick="downloadTaskCsvTemplate()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Template CSV</span>
                         </button>
@@ -593,9 +598,9 @@
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Pekerjaan / Tugas *</label><input type="text" id="task-title" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
                 <div class="grid grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">PIC Pelaksana *</label><select id="task-pic" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select></div>
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Tag Kategori</label>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Tag Kategori / Divisi</label>
                         <select id="task-tag" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
-                            <option value="Sales & Marketing">Sales & Marketing</option><option value="Gudang & Logistik">Gudang & Logistik</option><option value="TU & Keuangan">TU & Keuangan</option><option value="Tender & e-Katalog">Tender & e-Katalog</option>
+                            <option value="Branch Manager">Branch Manager</option><option value="Sales & Marketing">Sales & Marketing</option><option value="Gudang & Logistik">Gudang & Logistik</option><option value="TU & Keuangan">TU & Keuangan</option><option value="Sarana & Aset">Sarana & Aset</option><option value="Tender & e-Katalog">Tender & e-Katalog</option>
                         </select>
                     </div>
                 </div>
@@ -659,7 +664,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori / Divisi</label>
                         <select id="kpi-category" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
-                            <option value="Sales & Marketing">Sales & Marketing</option><option value="Gudang & Logistik">Gudang & Logistik</option><option value="TU & Keuangan">TU & Keuangan</option><option value="Tender & e-Katalog">Tender & e-Katalog</option>
+                            <option value="Branch Manager">Branch Manager</option><option value="Sales & Marketing">Sales & Marketing</option><option value="Gudang & Logistik">Gudang & Logistik</option><option value="TU & Keuangan">TU & Keuangan</option><option value="Sarana & Aset">Sarana & Aset</option><option value="Tender & e-Katalog">Tender & e-Katalog</option>
                         </select>
                     </div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">Satuan *</label><input type="text" id="kpi-unit" required placeholder="Miliar / %" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></div>
@@ -759,10 +764,73 @@
             { id: 'M6', name: 'Sofie', role: 'Apoteker Penanggung Jawab (APJ)', initials: 'SO', color: 'bg-rose-600' }
         ];
 
+        // Checklist tugas harian per divisi berdasarkan dokumen SOP cabang
+        const DIVISION_DAILY_TASKS = [
+            // 1. Gudang & Logistik (Alif) — Checklist Pengelolaan Logistik
+            { id: 'DIV-LOG-01', title: '[Inventory Control] Cek ketersediaan stok vs kebutuhan (coverage / index stock)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-LOG-02', title: '[Inventory Control] Monitoring stock aging & ED (sesuai target <=10%)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-LOG-03', title: '[Inventory Control] Identifikasi & tindak lanjut slow moving, near ED, dan overstock', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-LOG-04', title: '[Inventory Control] Cek kesesuaian rencana pembelian/ICO vs kebutuhan & konsumsi', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-LOG-05', title: '[Inventory Control] Pastikan penerapan safety stock, ROP, dan buffer sesuai SNOP', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-LOG-06', title: '[Inventory Control] Uji petik persediaan mingguan (akurasi stok, lokasi & kondisi)', pic: 'Sofie', tag: 'Gudang & Logistik', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-LOG-07', title: '[Gudang Penyimpanan] Cek kondisi fisik gudang (kebersihan, kerapian, keamanan)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-LOG-08', title: '[Gudang Penyimpanan] Pastikan penyimpanan FIFO/FEFO & pemisahan khusus (psikotropika/narkotika, vaksin, suhu)', pic: 'Sofie', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-LOG-09', title: '[Gudang Penyimpanan] Cek kondisi suhu & kelembaban sesuai ketentuan tiap produk', pic: 'Sofie', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-LOG-10', title: '[Gudang Penyimpanan] Cek kesesuaian bin pallet (lokasi, kapasitas, dan kerapian)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-LOG-11', title: '[Gudang Penyimpanan] Pastikan kelengkapan sarana K3 (APAR, jalur evakuasi, rambu)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-LOG-12', title: '[Layanan Pengiriman] Cek SLA pengiriman (<=12:00 kirim hari sama, >=14:00; >12:00 esok pagi)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-LOG-13', title: '[Layanan Pengiriman] Monitoring realisasi OTIF pengiriman', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-LOG-14', title: '[Layanan Pengiriman] Tindak lanjut komplain pengiriman (ketepatan, kondisi, kekurangan)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-LOG-15', title: '[Layanan Pengiriman] Cek proses faktur balik (dalam kota <=2 hari, luar kota <=3 hari)', pic: 'Hapsa', tag: 'Gudang & Logistik', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-LOG-16', title: '[Layanan Pengiriman] Evaluasi kinerja 3PL/ekspedisi (ketepatan, biaya, kualitas layanan)', pic: 'Alif', tag: 'Gudang & Logistik', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+
+            // 2. TU & Keuangan (Wardah & Hapsa) — Guidance Keuangan di Cabang
+            { id: 'DIV-KEU-01', title: '[Pengelolaan Piutang] Evaluasi piutang & DOAR', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-KEU-02', title: '[Pengelolaan Piutang] Monitoring aging piutang & overdue', pic: 'Hapsa', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-KEU-03', title: '[Pengelolaan Piutang] Uji petik faktur (kesesuaian dokumen, nilai, status pembayaran)', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-04', title: '[Pengelolaan Piutang] Identifikasi & tindak lanjut piutang bermasalah', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-KEU-05', title: '[Penagihan] Cek target vs realisasi collection', pic: 'Hapsa', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-KEU-06', title: '[Penagihan] Pastikan jadwal penagihan berjalan sesuai rencana', pic: 'Hapsa', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-07', title: '[Penagihan] Cek komitmen janji bayar & konfirmasi pembayaran customer', pic: 'Hapsa', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-KEU-08', title: '[Penagihan] Monitor realisasi penagihan per customer (prioritas overdue)', pic: 'Hapsa', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-KEU-09', title: '[Cash] Cek saldo kas & kecukupan operasional', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-10', title: '[Cash] Review proyeksi penerimaan & pengeluaran operasional', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-11', title: '[Cash] Lakukan rekonsiliasi penerimaan, setoran & sistem (ERP/QAD)', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-KEU-12', title: '[Cash] Pastikan pengelolaan kas sesuai SOP & ketentuan GRC', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-13', title: '[Biaya & Administrasi] Cek realisasi BOP vs anggaran (bulanan & YTD)', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-14', title: '[Biaya & Administrasi] Uji petik bukti pengeluaran & otorisasi', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-15', title: '[Biaya & Administrasi] Persiapan closing TU (rekonsiliasi & stock opname kas bank)', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-22', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-KEU-16', title: '[Evaluasi Efisiensi] Evaluasi realisasi biaya vs target/anggaran (BOP, logistik, sewa)', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-17', title: '[Evaluasi Efisiensi] Identifikasi peluang efisiensi & susun rencana tindak lanjut', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-KEU-18', title: '[Evaluasi Efisiensi] Monitor implementasi program efisiensi & dampaknya', pic: 'Wardah', tag: 'TU & Keuangan', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+
+            // 3. Sales & Marketing (Eko) — Penjualan Harian
+            { id: 'DIV-SLS-01', title: '[Penjualan] Cek realisasi penjualan (MTD vs target)', pic: 'Eko', tag: 'Sales & Marketing', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-SLS-02', title: '[Penjualan] Cek aktivitas kunjungan tim', pic: 'Eko', tag: 'Sales & Marketing', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-SLS-03', title: '[Penjualan] Monitor order & peluang', pic: 'Eko', tag: 'Sales & Marketing', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-SLS-04', title: '[Penjualan] Tindak lanjut customer & komplain', pic: 'Eko', tag: 'Sales & Marketing', deadline: '2026-12-21', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-SLS-05', title: '[Penjualan] Koordinasi harian kantor pusat untuk penyelesaian issue harian', pic: 'Eko', tag: 'Sales & Marketing', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+
+            // 4. Branch Manager (Ihsan) — Principal Management & Coaching/Mentoring
+            { id: 'DIV-BM-01', title: '[Evaluasi Bisnis] Target vs realisasi, growth, channel/SKU & gap recovery plan', pic: 'Ihsan', tag: 'Branch Manager', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-BM-02', title: '[Prognosa & Supply] Alignment prognosa jual & beli (ICO), SOH, lost sales & order', pic: 'Ihsan', tag: 'Branch Manager', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-BM-03', title: '[Program & Pasar] Evaluasi promo, usulan promo wilayah, outlet baru & tender', pic: 'Ihsan', tag: 'Branch Manager', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-BM-04', title: '[Pencairan Aging] Stock aging >90 hari, mitigasi ED & usulan retur/redistribusi', pic: 'Ihsan', tag: 'Branch Manager', deadline: '2026-12-22', status: 'To Do', sla: 'MERAH', progress: 0 },
+            { id: 'DIV-BM-05', title: '[Customer Handling] Pemetaan key customer, joint visit, komplain & reaktivasi', pic: 'Ihsan', tag: 'Branch Manager', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-BM-06', title: '[Commercial & Ops] Margin, dukungan diskon/promo, klaim harga & komitmen principal', pic: 'Ihsan', tag: 'Branch Manager', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-BM-07', title: '[Coaching & Mentoring] Review KPI, kompetensi, sikap/perilaku & tindak lanjut tim', pic: 'Ihsan', tag: 'Branch Manager', deadline: '2026-12-22', status: 'To Do', sla: 'HIJAU', progress: 0 },
+
+            // 5. Sarana & Aset (Wardah & Alif) — Checklist Pengelolaan Aset / Sarana Prasarana
+            { id: 'DIV-AST-01', title: '[Gedung] Cek fisik bangunan, utilitas (listrik/air/AC/genset/internet), kebersihan & CCTV/APAR', pic: 'Wardah', tag: 'Sarana & Aset', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-AST-02', title: '[Kelengkapan Kantor] Cek ATK, perangkat kerja (PC/printer/scanner), mebel & replenishment', pic: 'Wardah', tag: 'Sarana & Aset', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 },
+            { id: 'DIV-AST-03', title: '[Kendaraan] Cek kondisi mesin/ban/rem, STNK/KIR/asuransi, servis berkala & kebersihan', pic: 'Alif', tag: 'Sarana & Aset', deadline: '2026-12-21', status: 'To Do', sla: 'KUNING', progress: 0 },
+            { id: 'DIV-AST-04', title: '[Lingkungan Sekitar] Cek pembangunan sekitar, drainase, pagar/gerbang & parkir/penerangan', pic: 'Alif', tag: 'Sarana & Aset', deadline: '2026-12-21', status: 'To Do', sla: 'HIJAU', progress: 0 }
+        ];
+
         let appState = {
             activeTeam: 'Operasional & Distribusi Sorong',
             members: [...defaultMembers],
-            chats: [], announcements: [], schedules: [], tasks: [],
+            chats: [], announcements: [], schedules: [], tasks: [...DIVISION_DAILY_TASKS],
             questions: [], documents: [], kpis: [], coldchain: [],
             shipments: [], neared: []
         };
@@ -958,6 +1026,8 @@
                             items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                             if (colName === 'members' && items.length === 0) {
                                 appState.members = [...defaultMembers];
+                            } else if (colName === 'tasks' && items.length === 0) {
+                                appState.tasks = [...DIVISION_DAILY_TASKS];
                             } else {
                                 appState[colName] = items;
                             }
@@ -992,12 +1062,33 @@
                 showToast('Akses ditolak: hanya Ihsan (Branch Manager) yang dapat mengosongkan data.');
                 return;
             }
-            appState = { activeTeam: 'Operasional & Distribusi Sorong', members: [...defaultMembers], chats: [], announcements: [], schedules: [], tasks: [], questions: [], documents: [], kpis: [], coldchain: [], shipments: [], neared: [] };
+            appState = { activeTeam: 'Operasional & Distribusi Sorong', members: [...defaultMembers], chats: [], announcements: [], schedules: [], tasks: [...DIVISION_DAILY_TASKS], questions: [], documents: [], kpis: [], coldchain: [], shipments: [], neared: [] };
             saveLocalFallback();
             renderAll();
-            if (!silent) showToast('Tampilan lokal dibersihkan.');
+            if (!silent) showToast('Tampilan lokal direset ke checklist divisi.');
         }
-        function loadLocalFallback() { try { const p = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)); if (p) appState = { ...appState, ...p }; } catch (e) {} }
+        window.seedDivisionDailyTasks = async function() {
+            const existingIds = new Set(appState.tasks.map(t => t.id));
+            let added = 0;
+            for (let i = 0; i < DIVISION_DAILY_TASKS.length; i++) {
+                const t = DIVISION_DAILY_TASKS[i];
+                if (!existingIds.has(t.id)) {
+                    await dbSaveDoc('tasks', t.id, { ...t, createdAt: Date.now() + i });
+                    added++;
+                }
+            }
+            if (!isCloudConnected) renderAll();
+            showToast(added ? `${added} tugas harian per divisi ditambahkan!` : 'Semua checklist tugas harian per divisi sudah ada.');
+        };
+        function loadLocalFallback() {
+            try {
+                const p = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
+                if (p) appState = { ...appState, ...p };
+                if (!Array.isArray(appState.tasks) || appState.tasks.length === 0) {
+                    appState.tasks = [...DIVISION_DAILY_TASKS];
+                }
+            } catch (e) {}
+        }
         function saveLocalFallback() { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); }
         async function dbSaveDoc(colName, docId, data) {
             if (isCloudConnected && db && auth?.currentUser) await setDoc(doc(db, 'artifacts', getWorkspaceId(), 'public', 'data', colName, docId), data, { merge: true });
@@ -1074,7 +1165,16 @@
             if (n === 'KUNING') return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">🟡 ${escapeHtml(dl)}</span>`;
             return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">🟢 ${escapeHtml(dl)}</span>`;
         }
-        function getTagStyle(tag) { return { 'Gudang & Logistik': 'bg-teal-100 text-teal-800', 'Sales & Marketing': 'bg-sky-100 text-sky-800', 'TU & Keuangan': 'bg-indigo-100 text-indigo-800', 'Tender & e-Katalog': 'bg-amber-100 text-amber-800' }[tag] || 'bg-slate-100 text-slate-700'; }
+        function getTagStyle(tag) {
+            return {
+                'Branch Manager': 'bg-slate-900 text-white',
+                'Gudang & Logistik': 'bg-teal-100 text-teal-800',
+                'Sales & Marketing': 'bg-sky-100 text-sky-800',
+                'TU & Keuangan': 'bg-indigo-100 text-indigo-800',
+                'Sarana & Aset': 'bg-purple-100 text-purple-800',
+                'Tender & e-Katalog': 'bg-amber-100 text-amber-800'
+            }[tag] || 'bg-slate-100 text-slate-700';
+        }
         function renderTasksCard() {
             const el = document.getElementById('card-tasks-list');
             if (!appState.tasks.length) { el.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada tugas.</p>`; return; }
@@ -1153,8 +1253,8 @@
         window.downloadTaskCsvTemplate = function() {
             const header = ['id', 'title', 'pic', 'tag', 'deadline', 'status', 'sla', 'progress'];
             const sample = [
-                ['TSK-101', 'Pengiriman Cold Chain RSUD Aimas', 'Alif', 'Gudang & Logistik', '2026-12-22', 'In Progress', 'KUNING', '50'],
-                ['TSK-102', 'Rekap Inkaso Apotek Sorong', 'Hapsa', 'TU & Keuangan', '2026-12-23', 'To Do', 'MERAH', '0']
+                ['DIV-LOG-01', '[Inventory Control] Cek ketersediaan stok vs kebutuhan', 'Alif', 'Gudang & Logistik', '2026-12-21', 'To Do', 'HIJAU', '0'],
+                ['DIV-KEU-02', '[Pengelolaan Piutang] Monitoring aging piutang & overdue', 'Hapsa', 'TU & Keuangan', '2026-12-21', 'To Do', 'MERAH', '0']
             ];
             const csv = [header, ...sample].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
             const a = document.createElement('a');
@@ -1199,7 +1299,7 @@
                     });
                 }
                 const validStatuses = ['To Do', 'In Progress', 'Review', 'Done'];
-                const validTags = ['Sales & Marketing', 'Gudang & Logistik', 'TU & Keuangan', 'Tender & e-Katalog'];
+                const validTags = ['Branch Manager', 'Sales & Marketing', 'Gudang & Logistik', 'TU & Keuangan', 'Sarana & Aset', 'Tender & e-Katalog'];
                 const validSla = ['HIJAU', 'KUNING', 'MERAH'];
                 let count = 0;
                 for (let i = 0; i < rows.length; i++) {
