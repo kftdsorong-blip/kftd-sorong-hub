@@ -1038,8 +1038,7 @@
         }
         window.exportReportCSV = function() {
             const csv = [['id', 'title', 'pic', 'tag', 'deadline', 'status', 'sla', 'progress'], ...appState.tasks.map(t => [t.id, t.title, t.pic, t.tag, t.deadline, t.status, t.sla, t.progress])]
-                .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('
-');
+                .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'laporan_kftd_sorong.csv'; a.click(); showToast('Laporan CSV diunduh!');
         };
         window.downloadTaskCsvTemplate = function() {
@@ -1048,8 +1047,7 @@
                 ['TSK-101', 'Pengiriman Cold Chain RSUD Aimas', 'Alif', 'Gudang & Logistik', '2026-12-22', 'In Progress', 'KUNING', '50'],
                 ['TSK-102', 'Rekap Inkaso Apotek Sorong', 'Hapsa', 'TU & Keuangan', '2026-12-23', 'To Do', 'MERAH', '0']
             ];
-            const csv = [header, ...sample].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('
-');
+            const csv = [header, ...sample].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
             a.download = 'template_tugas_kftd_sorong.csv';
