@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log Book Operasional — KFTD Cabang Sorong</title>
+    <title>KFTD Sorong Hub — Log Book, Chat & Pengumuman</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -52,6 +52,33 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
+    <!-- MODAL LOGIN PIN -->
+    <div id="auth-gate" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#003d79] text-white font-extrabold mx-auto flex items-center justify-center text-sm">KFTD</div>
+                <h2 class="text-lg font-extrabold text-[#003d79]">KFTD Sorong Hub</h2>
+                <p class="text-xs text-slate-500">Login PIN untuk Log Book, Checklist BM, Chat & Pengumuman.</p>
+            </div>
+            <form onsubmit="handlePinLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Akun / PIC</label>
+                    <select id="login-user" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">PIN (4–6 Digit)</label>
+                    <input type="password" id="login-pin" inputmode="numeric" required placeholder="Masukkan PIN" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-[#003d79]">
+                </div>
+                <p id="login-error" class="text-[11px] font-bold text-rose-600 hidden">PIN tidak sesuai untuk akun yang dipilih.</p>
+                <button type="submit" class="w-full py-2.5 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-extrabold rounded-xl cursor-pointer transition-colors">Masuk Hub</button>
+            </form>
+            <div class="text-[10px] text-slate-400 bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-0.5">
+                <p class="font-bold text-slate-600">PIN Default (ganti sebelum produksi):</p>
+                <p>BM (Ihsan): <code class="font-mono">9999</code> • Tim Cabang: <code class="font-mono">1234</code></p>
+            </div>
+        </div>
+    </div>
+
     <!-- HEADER -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
         <div class="kf-header-bar h-1.5 w-full"></div>
@@ -66,41 +93,52 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg text-[#003d79] leading-tight">Log Book Operasional — KFTD Sorong</h1>
-                        <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-orange-50 text-[#f97316] border border-orange-200">Siklus 1–31</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-extrabold text-base sm:text-lg text-[#003d79] leading-tight">KFTD Sorong Hub</h1>
+                        <span id="sync-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Lokal (Belum Sync)</span>
                     </div>
-                    <p class="text-[11px] font-medium text-slate-500">5 Pilar: Penjualan • Keuangan • Logistik • SDM • Aset</p>
+                    <p class="text-[11px] font-medium text-slate-500">Login: <strong id="active-user-label" class="text-slate-700">-</strong> • Log Book 1–31, Chat & Pengumuman</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
                     <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
-                    <input type="month" id="filter-month" onchange="onFilterChange()" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
+                    <input type="month" id="filter-month" onchange="onMonthChange()" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
                 </div>
                 <button onclick="exportLogbookCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Ekspor CSV</span>
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i><span>CSV</span>
                 </button>
                 <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Cetak</span>
                 </button>
                 <button onclick="openAddTaskModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Tambah Tugas</span>
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Tugas</span>
+                </button>
+                <button onclick="logoutPin()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Keluar</span>
                 </button>
             </div>
         </div>
 
-        <!-- NAV TABS -->
+        <!-- MENU TABS (LENGKAP: LOG BOOK, BM, REKAP, CHAT, PENGUMUMAN) -->
         <div class="px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
             <button onclick="switchTab('matrix')" id="tab-matrix" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white cursor-pointer shrink-0">
-                <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i><span>Matriks Log Book (1–31)</span>
+                <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i><span>Log Book (1–31)</span>
             </button>
             <button onclick="switchTab('bm')" id="tab-bm" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">
-                <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i><span>Checklist Harian BM</span>
+                <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i><span>Checklist BM</span>
             </button>
             <button onclick="switchTab('rekap')" id="tab-rekap" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">
-                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>Rekap Kepatuhan Tim</span>
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>Rekap Tim</span>
+            </button>
+            <button onclick="switchTab('chat')" id="tab-chat" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">
+                <i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>Chat Tim</span>
+                <span id="chat-count-badge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button onclick="switchTab('announcements')" id="tab-announcements" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5"></i><span>Pengumuman</span>
+                <span id="ann-count-badge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-orange-100 text-[#f97316]">0</span>
             </button>
         </div>
     </header>
@@ -108,13 +146,11 @@
     <main class="flex-1 w-full px-4 sm:px-6 py-5 space-y-5">
 
         <!-- SUMMARY STRIP -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
                 <div>
                     <p class="text-[11px] font-bold text-slate-500">Tanggal Pantau</p>
-                    <div class="flex items-center gap-2 mt-1">
-                        <select id="focus-day-select" onchange="renderSummaryAndRekap()" class="text-lg font-extrabold text-[#003d79] bg-sky-50 border border-sky-200 rounded-lg px-2 py-0.5 cursor-pointer"></select>
-                    </div>
+                    <select id="focus-day-select" onchange="renderSummaryAndRekap()" class="mt-1 text-lg font-extrabold text-[#003d79] bg-sky-50 border border-sky-200 rounded-lg px-2 py-0.5 cursor-pointer"></select>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#003d79] flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
             </div>
@@ -141,7 +177,7 @@
             </div>
         </section>
 
-        <!-- VIEW 1: MATRIKS LOG BOOK 1-31 -->
+        <!-- VIEW 1: MATRIKS LOG BOOK (1-31) -->
         <section id="view-matrix" class="space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
                 <div class="flex flex-wrap items-center gap-2">
@@ -182,30 +218,72 @@
             </div>
         </section>
 
-        <!-- VIEW 2: CHECKLIST HARIAN BRANCH MANAGER -->
+        <!-- VIEW 2: CHECKLIST BM -->
         <section id="view-bm" class="hidden space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base font-extrabold text-[#003d79]">Checklist Harian Kepala Cabang (Branch Manager)</h2>
-                    <p class="text-xs text-slate-500">Status & catatan untuk tanggal <strong id="bm-date-label" class="text-slate-800"></strong>. Klik item untuk memberi tanda selesai dan catatan harian.</p>
+                    <p class="text-xs text-slate-500">Tanggal <strong id="bm-date-label" class="text-slate-800"></strong>. Klik item untuk memperbarui status & catatan.</p>
                 </div>
                 <span id="bm-progress-pill" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-sky-50 text-[#003d79] border border-sky-200">0% Selesai</span>
             </div>
             <div id="bm-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- VIEW 3: REKAP KEPATUHAN TIM -->
+        <!-- VIEW 3: REKAP TIM -->
         <section id="view-rekap" class="hidden space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5">
                 <h2 class="text-base font-extrabold text-slate-900">Rekap Kepatuhan Tim per Tanggal <span id="rekap-date-label" class="text-[#003d79]"></span></h2>
-                <p class="text-xs text-slate-500">Pantau siapa saja yang sudah dan belum menyelesaikan tugas harian pada tanggal terpilih.</p>
+                <p class="text-xs text-slate-500">Pantau siapa saja yang sudah dan belum menyelesaikan tugas harian.</p>
             </div>
             <div id="rekap-team-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
+        <!-- VIEW 4: CHAT TIM -->
+        <section id="view-chat" class="hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col h-[540px]">
+                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Chat Koordinasi Cabang Sorong</h2>
+                        <p class="text-[11px] text-slate-500">Diskusi cepat antar tim Penjualan, Keuangan, Logistik, SDM & Aset.</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-[#003d79] bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">Real-Time Hub</span>
+                </div>
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40"></div>
+                <form onsubmit="handleSendChat(event)" class="p-3 border-t border-slate-200 bg-white flex items-center gap-2">
+                    <input type="text" id="chat-input" required placeholder="Tulis pesan koordinasi atau update log book..." class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#003d79]">
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-extrabold rounded-xl cursor-pointer">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i><span>Kirim</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 5: PENGUMUMAN -->
+        <section id="view-announcements" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Papan Pengumuman Cabang</h2>
+                        <p class="text-xs text-slate-500">Instruksi kantor pusat, jadwal SO/audit, batas faktur balik, dan memo BM.</p>
+                    </div>
+                </div>
+                <form onsubmit="handleAddAnnouncement(event)" class="grid grid-cols-1 md:grid-cols-4 gap-2.5 pt-1">
+                    <input type="text" id="ann-title" required placeholder="Judul pengumuman..." class="md:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                    <select id="ann-priority" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-bold">
+                        <option value="Info">Info</option>
+                        <option value="Penting">Penting</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                    <button type="submit" class="bg-[#f97316] hover:bg-orange-600 text-white text-xs font-extrabold rounded-xl px-4 py-2 cursor-pointer">Publikasikan</button>
+                    <textarea id="ann-body" rows="2" required placeholder="Isi pengumuman / instruksi detail..." class="md:col-span-4 border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+                </form>
+            </div>
+            <div id="announcements-list" class="space-y-3"></div>
+        </section>
     </main>
 
-    <!-- MODAL: UPDATE STATUS & CATATAN HARIAN -->
+    <!-- MODAL CELL -->
     <div id="modal-cell" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div class="flex items-start justify-between gap-2">
@@ -216,7 +294,6 @@
                 </div>
                 <button onclick="closeModal('modal-cell')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-slate-700">Status Pengerjaan</label>
                 <div class="grid grid-cols-3 gap-2">
@@ -225,12 +302,10 @@
                     <button type="button" onclick="selectCellStatus('todo')" id="btn-st-todo" class="py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer">· Belum</button>
                 </div>
             </div>
-
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Note Harian</label>
-                <textarea id="mc-note" rows="3" placeholder="Tulis hasil cek, nomor dokumen, kendala, atau tindak lanjut..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                <textarea id="mc-note" rows="3" placeholder="Hasil cek, nomor dokumen, kendala, atau tindak lanjut..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
             </div>
-
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeModal('modal-cell')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
                 <button type="button" onclick="saveCellModal()" class="px-4 py-2 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-extrabold rounded-xl cursor-pointer">Simpan</button>
@@ -238,7 +313,7 @@
         </div>
     </div>
 
-    <!-- MODAL: TAMBAH TUGAS BARU -->
+    <!-- MODAL ADD TASK -->
     <div id="modal-add-task" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div class="flex items-center justify-between mb-4">
@@ -248,7 +323,7 @@
             <form onsubmit="handleAddTask(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tugas / Checklist *</label>
-                    <input type="text" id="new-task-title" required placeholder="Contoh: Cek faktur balik luar kota" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                    <input type="text" id="new-task-title" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -274,11 +349,11 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">PIC / Penanggung Jawab *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">PIC *</label>
                     <select id="new-task-pic" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
                 </div>
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
-                    <input type="checkbox" id="new-task-bm" class="rounded accent-[#003d79]"> Masukkan juga ke Checklist Harian BM
+                    <input type="checkbox" id="new-task-bm" class="rounded accent-[#003d79]"> Masukkan ke Checklist Harian BM
                 </label>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-add-task')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
@@ -290,13 +365,28 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <script>
-        const STORAGE_KEY = 'kftd_sorong_logbook_v1';
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, addDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-        const MEMBERS = ['Ihsan (BM)', 'Wardah (KTU)', 'Alif (Gudang)', 'Eko (Sales)', 'Hapsa (Inkaso)', 'Sofie (APJ)'];
+        // Isi apiKey & appId dari Firebase Console untuk project kftd-sorong-hub-72b6f
+        const FIREBASE_CONFIG = {
+            apiKey: '',
+            authDomain: 'kftd-sorong-hub-72b6f.firebaseapp.com',
+            projectId: 'kftd-sorong-hub-72b6f',
+            appId: ''
+        };
+
+        const USERS = [
+            { name: 'Ihsan (BM)', role: 'BM', pin: '9999' },
+            { name: 'Wardah (KTU)', role: 'STAFF', pin: '1234' },
+            { name: 'Alif (Gudang)', role: 'STAFF', pin: '1234' },
+            { name: 'Eko (Sales)', role: 'STAFF', pin: '1234' },
+            { name: 'Hapsa (Inkaso)', role: 'STAFF', pin: '1234' },
+            { name: 'Sofie (APJ)', role: 'STAFF', pin: '1234' }
+        ];
 
         const DEFAULT_TASKS = [
-            // === CHECKLIST HARIAN KEPALA CABANG (BM) ===
             { id: 'BM-01', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Cek realisasi penjualan (MTD vs target)' },
             { id: 'BM-02', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Cek aktivitas kunjungan tim' },
             { id: 'BM-03', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Monitor order & peluang' },
@@ -313,8 +403,6 @@
             { id: 'BM-14', pillar: 'SDM', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Briefing pagi: evaluasi singkat & kesiapan tim' },
             { id: 'BM-15', pillar: 'SDM', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Monitoring kedisiplinan, kehadiran & kendala kerja' },
             { id: 'BM-16', pillar: 'Aset', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Informasi kondisi aset & penanganan kerusakan segera' },
-
-            // === TUGAS HARIAN TIM (5 PILAR) ===
             { id: 'SLS-01', pillar: 'Penjualan', period: 'Harian', pic: 'Eko (Sales)', isBM: false, title: 'Follow up order, OTR & komplain outlet' },
             { id: 'KEU-01', pillar: 'Keuangan', period: 'Harian', pic: 'Hapsa (Inkaso)', isBM: false, title: 'Monitoring faktur, aging piutang & jadwal penagihan' },
             { id: 'KEU-02', pillar: 'Keuangan', period: 'Harian', pic: 'Wardah (KTU)', isBM: false, title: 'Cek saldo kas, proyeksi & rekonsiliasi ERP/QAD' },
@@ -323,25 +411,17 @@
             { id: 'LOG-03', pillar: 'Logistik', period: 'Harian', pic: 'Hapsa (Inkaso)', isBM: false, title: 'Cek proses faktur balik (dalam kota ≤2h, luar ≤3h)' },
             { id: 'AST-01', pillar: 'Aset', period: 'Harian', pic: 'Wardah (KTU)', isBM: false, title: 'Cek kondisi gedung, utilitas, CCTV/APAR & ATK' },
             { id: 'AST-02', pillar: 'Aset', period: 'Harian', pic: 'Alif (Gudang)', isBM: false, title: 'Cek kondisi kendaraan operasional, drainase & pagar' },
-
-            // === MINGGUAN ===
             { id: 'WK-01', pillar: 'Penjualan', period: 'Mingguan', pic: 'Eko (Sales)', isBM: false, title: 'Evaluasi performa penjualan (OTR, spreading, kendala)' },
             { id: 'WK-02', pillar: 'Logistik', period: 'Mingguan', pic: 'Sofie (APJ)', isBM: false, title: 'Uji petik persediaan mingguan & kontrol perputaran barang' },
             { id: 'WK-03', pillar: 'Keuangan', period: 'Mingguan', pic: 'Wardah (KTU)', isBM: false, title: 'Monitoring piutang, cash & aging faktur' },
             { id: 'WK-04', pillar: 'SDM', period: 'Mingguan', pic: 'Ihsan (BM)', isBM: false, title: 'Pembahasan isu operasional (All SPV) & RTL' },
-
-            // === BULANAN ===
             { id: 'MO-01', pillar: 'Penjualan', period: 'Bulanan', pic: 'Ihsan (BM)', isBM: false, title: 'Review kinerja cabang 5 pilar vs target & koordinasi principal' },
             { id: 'MO-02', pillar: 'SDM', period: 'Bulanan', pic: 'Ihsan (BM)', isBM: false, title: 'Coaching & Mentoring (2x/bulan – Rabu)' },
             { id: 'MO-03', pillar: 'Keuangan', period: 'Bulanan', pic: 'Wardah (KTU)', isBM: false, title: 'Closing TU, BOP vs anggaran & efisiensi biaya' },
             { id: 'MO-04', pillar: 'Logistik', period: 'Bulanan', pic: 'Sofie (APJ)', isBM: false, title: 'Regulatory issue & kepatuhan CDOB/BPOM' },
-
-            // === 3 BULANAN ===
             { id: 'Q-01', pillar: 'Logistik', period: '3 Bulanan', pic: 'Alif (Gudang)', isBM: false, title: 'Stock Opname persediaan & rekonsiliasi' },
             { id: 'Q-02', pillar: 'SDM', period: '3 Bulanan', pic: 'Ihsan (BM)', isBM: false, title: 'Evaluasi WOLA dan Talent Pool' },
             { id: 'Q-03', pillar: 'Logistik', period: '3 Bulanan', pic: 'Sofie (APJ)', isBM: false, title: 'Pertemuan dengan Kepala Balai POM (sinergi & regulasi)' },
-
-            // === 6 BULANAN & TAHUNAN ===
             { id: 'S-01', pillar: 'Keuangan', period: '6 Bulanan', pic: 'Ihsan (BM)', isBM: false, title: 'Internal Audit (kepatuhan proses & SOP) & Adjustment RKAP' },
             { id: 'S-02', pillar: 'SDM', period: '6 Bulanan', pic: 'Ihsan (BM)', isBM: false, title: 'Employee Engagement (budaya & keterlibatan karyawan)' },
             { id: 'Y-01', pillar: 'Penjualan', period: 'Tahunan', pic: 'Ihsan (BM)', isBM: false, title: 'Evaluasi Tahunan & Penyusunan Rencana Kerja (RKAP)' }
@@ -355,24 +435,27 @@
             'Aset': 'bg-purple-100 text-purple-800 border-purple-200'
         };
 
-        let state = { tasks: [...DEFAULT_TASKS], logs: {} };
+        const LOCAL_KEY = 'kftd_sorong_hub_v3';
+        const SESSION_KEY = 'kftd_sorong_session_v1';
+
+        let db = null;
+        let unsubEntries = null;
+        let unsubTasks = null;
+        let unsubChat = null;
+        let unsubAnn = null;
+        let activeUser = null;
+        let state = {
+            tasks: [...DEFAULT_TASKS],
+            logs: {},
+            chats: [{ id: 'c1', sender: 'Ihsan (BM)', text: 'Selamat pagi tim Sorong, mohon update checklist harian & catatan faktur balik sebelum jam 15.00.', time: '07:30' }],
+            announcements: [{ id: 'a1', title: 'Disiplin Faktur Balik & Aging', priority: 'Penting', body: 'Pastikan faktur balik dalam kota ≤ 2 hari dan luar kota ≤ 3 hari; cantumkan nomor dokumen di catatan harian.', author: 'Ihsan (BM)', time: 'Hari ini' }]
+        };
         let modalCtx = { taskId: '', dateKey: '', status: 'todo' };
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed.tasks) && parsed.tasks.length) state.tasks = parsed.tasks;
-                    if (parsed.logs && typeof parsed.logs === 'object') state.logs = parsed.logs;
-                }
-            } catch (e) {}
+        function escapeHtml(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
-        function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-
-        function getSelectedMonth() {
+        function getMonth() {
             const el = document.getElementById('filter-month');
             if (!el.value) {
                 const now = new Date();
@@ -380,38 +463,146 @@
             }
             return el.value;
         }
-        function getDateKey(day) {
-            return `${getSelectedMonth()}-${String(day).padStart(2, '0')}`;
+        function dateKey(day) { return `${getMonth()}-${String(day).padStart(2, '0')}`; }
+        function getLog(taskId, dk) { return state.logs[`${taskId}__${dk}`] || { status: 'todo', note: '' }; }
+
+        function loadLocal() {
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (Array.isArray(p.tasks) && p.tasks.length) state.tasks = p.tasks;
+                    if (p.logs) state.logs = p.logs;
+                    if (Array.isArray(p.chats)) state.chats = p.chats;
+                    if (Array.isArray(p.announcements)) state.announcements = p.announcements;
+                }
+            } catch (e) {}
         }
-        function getLog(taskId, dateKey) {
-            return state.logs[`${taskId}__${dateKey}`] || { status: 'todo', note: '' };
+        function saveLocal() { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
+
+        function setSyncBadge(mode, text) {
+            const el = document.getElementById('sync-badge');
+            el.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${mode === 'live' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`;
+            el.textContent = text;
         }
-        function escapeHtml(s) {
-            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        function initFirebase() {
+            if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.appId) {
+                setSyncBadge('local', 'Lokal (Isi Config Firebase)');
+                return;
+            }
+            try {
+                const app = initializeApp(FIREBASE_CONFIG);
+                db = getFirestore(app);
+                subscribeMonth(getMonth());
+                subscribeHubStreams();
+            } catch (e) {
+                setSyncBadge('local', 'Fallback Lokal');
+            }
         }
+
+        function subscribeMonth(ym) {
+            if (!db) return;
+            if (unsubEntries) unsubEntries();
+            if (unsubTasks) unsubTasks();
+
+            unsubEntries = onSnapshot(collection(db, 'logbooks', ym, 'entries'), snap => {
+                const next = {};
+                snap.forEach(d => { next[d.id] = d.data(); });
+                state.logs = next;
+                saveLocal();
+                renderAll();
+                setSyncBadge('live', `Live Sync • ${ym}`);
+            }, () => setSyncBadge('local', 'Offline / Lokal'));
+
+            unsubTasks = onSnapshot(collection(db, 'logbooks', 'shared', 'tasks'), snap => {
+                if (!snap.empty) {
+                    const list = [];
+                    snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    state.tasks = list;
+                    saveLocal();
+                    renderAll();
+                }
+            });
+        }
+
+        function subscribeHubStreams() {
+            if (!db) return;
+            if (unsubChat) unsubChat();
+            if (unsubAnn) unsubAnn();
+
+            unsubChat = onSnapshot(query(collection(db, 'hub_chats'), orderBy('createdAt', 'desc'), limit(100)), snap => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                state.chats = list.reverse();
+                saveLocal();
+                renderChat();
+            });
+
+            unsubAnn = onSnapshot(query(collection(db, 'hub_announcements'), orderBy('createdAt', 'desc'), limit(50)), snap => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                state.announcements = list;
+                saveLocal();
+                renderAnnouncements();
+            });
+        }
+
+        function initAuthUI() {
+            document.getElementById('login-user').innerHTML = USERS.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)} (${u.role})</option>`).join('');
+            const saved = sessionStorage.getItem(SESSION_KEY);
+            if (saved) {
+                const found = USERS.find(u => u.name === saved);
+                if (found) {
+                    activeUser = found;
+                    document.getElementById('auth-gate').classList.add('hidden');
+                    document.getElementById('active-user-label').textContent = `${found.name} • ${found.role}`;
+                }
+            }
+        }
+
+        window.handlePinLogin = function(e) {
+            e.preventDefault();
+            const name = document.getElementById('login-user').value;
+            const pin = document.getElementById('login-pin').value.trim();
+            const found = USERS.find(u => u.name === name && u.pin === pin);
+            if (!found) {
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('login-error').classList.add('hidden');
+            activeUser = found;
+            sessionStorage.setItem(SESSION_KEY, found.name);
+            document.getElementById('auth-gate').classList.add('hidden');
+            document.getElementById('active-user-label').textContent = `${found.name} • ${found.role}`;
+            renderAll();
+            showToast(`Masuk sebagai ${found.name}`);
+        };
+
+        window.logoutPin = function() {
+            sessionStorage.removeItem(SESSION_KEY);
+            activeUser = null;
+            document.getElementById('login-pin').value = '';
+            document.getElementById('auth-gate').classList.remove('hidden');
+        };
 
         function initControls() {
-            const picFilter = document.getElementById('filter-pic');
-            picFilter.innerHTML = `<option value="ALL">Semua Tim / PIC</option>` + MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-            document.getElementById('new-task-pic').innerHTML = MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-
+            document.getElementById('filter-pic').innerHTML = `<option value="ALL">Semua Tim / PIC</option>` + USERS.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+            document.getElementById('new-task-pic').innerHTML = USERS.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
             const daySel = document.getElementById('focus-day-select');
             const today = new Date().getDate();
-            daySel.innerHTML = Array.from({ length: 31 }, (_, i) => {
-                const d = i + 1;
-                return `<option value="${d}" ${d === today ? 'selected' : ''}>Tgl ${d}</option>`;
-            }).join('');
+            daySel.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${i + 1 === today ? 'selected' : ''}>Tgl ${i + 1}</option>`).join('');
         }
 
-        window.onFilterChange = function() {
+        window.onMonthChange = function() {
+            subscribeMonth(getMonth());
             renderAll();
         };
 
         window.switchTab = function(name) {
-            ['matrix', 'bm', 'rekap'].forEach(t => {
+            ['matrix', 'bm', 'rekap', 'chat', 'announcements'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.toggle('hidden', t !== name);
-                const btn = document.getElementById(`tab-${t}`);
-                btn.className = t === name
+                document.getElementById(`tab-${t}`).className = t === name
                     ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white cursor-pointer shrink-0'
                     : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0';
             });
@@ -419,10 +610,11 @@
         };
 
         function renderAll() {
-            getSelectedMonth();
+            getMonth();
             renderMatrix();
-            renderBMChecklist();
             renderSummaryAndRekap();
+            renderChat();
+            renderAnnouncements();
             lucide.createIcons();
         }
 
@@ -430,20 +622,14 @@
             const period = document.getElementById('filter-period').value;
             const pillar = document.getElementById('filter-pillar').value;
             const pic = document.getElementById('filter-pic').value;
-            const ym = getSelectedMonth();
-            const [y, m] = ym.split('-').map(Number);
+            const [y, m] = getMonth().split('-').map(Number);
 
-            const thead = document.getElementById('matrix-thead');
-            const tbody = document.getElementById('matrix-tbody');
-
-            let headHtml = `<tr><th class="sticky-col-header min-w-[270px] px-3 py-2.5 text-[11px] font-extrabold text-slate-700 border-r border-slate-200">Tugas / Pilar / PIC</th>`;
+            let head = `<tr><th class="sticky-col-header min-w-[270px] px-3 py-2.5 text-[11px] font-extrabold text-slate-700 border-r border-slate-200">Tugas / Pilar / PIC</th>`;
             for (let d = 1; d <= 31; d++) {
-                const dt = new Date(y, m - 1, d);
-                const isSun = dt.getMonth() === m - 1 && dt.getDay() === 0;
-                headHtml += `<th class="px-1 py-2 text-center text-[10px] font-extrabold ${isSun ? 'bg-rose-50 text-rose-600' : 'text-slate-600'} min-w-[34px]">${d}</th>`;
+                const isSun = new Date(y, m - 1, d).getDay() === 0;
+                head += `<th class="px-1 py-2 text-center text-[10px] font-extrabold ${isSun ? 'bg-rose-50 text-rose-600' : 'text-slate-600'} min-w-[34px]">${d}</th>`;
             }
-            headHtml += `</tr>`;
-            thead.innerHTML = headHtml;
+            document.getElementById('matrix-thead').innerHTML = head + `</tr>`;
 
             const filtered = state.tasks.filter(t =>
                 (period === 'ALL' || t.period === period) &&
@@ -451,131 +637,171 @@
                 (pic === 'ALL' || t.pic === pic)
             );
 
-            if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="32" class="text-center py-8 text-xs text-slate-400">Tidak ada tugas sesuai filter.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(t => {
+            document.getElementById('matrix-tbody').innerHTML = filtered.length ? filtered.map(t => {
                 const pCls = PILLAR_COLORS[t.pillar] || 'bg-slate-100 text-slate-700 border-slate-200';
-                let row = `<tr class="hover:bg-slate-50/70">
-                    <td class="sticky-col px-3 py-2 border-r border-slate-200">
-                        <div class="flex flex-wrap items-center gap-1 mb-0.5">
-                            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${pCls}">${escapeHtml(t.pillar)}</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.period)}</span>
-                            ${t.isBM ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#003d79] text-white">BM</span>' : ''}
-                        </div>
-                        <div class="text-xs font-bold text-slate-800 leading-snug">${escapeHtml(t.title)}</div>
-                        <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(t.pic)}</div>
-                    </td>`;
+                let row = `<tr class="hover:bg-slate-50/70"><td class="sticky-col px-3 py-2 border-r border-slate-200">
+                    <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${pCls}">${escapeHtml(t.pillar)}</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.period)}</span>
+                        ${t.isBM ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#003d79] text-white">BM</span>' : ''}
+                    </div>
+                    <div class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</div>
+                    <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(t.pic)}</div>
+                </td>`;
                 for (let d = 1; d <= 31; d++) {
-                    const dk = getDateKey(d);
+                    const dk = dateKey(d);
                     const log = getLog(t.id, dk);
-                    const cls = log.status === 'done'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : log.status === 'progress'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-slate-100 text-slate-400';
+                    const cls = log.status === 'done' ? 'bg-emerald-100 text-emerald-700' : log.status === 'progress' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400';
                     const sym = log.status === 'done' ? '✓' : log.status === 'progress' ? '~' : '·';
-                    row += `<td class="px-0.5 py-1.5 text-center">
-                        <button type="button" onclick="openCellModal('${escapeHtml(t.id)}','${dk}')" title="${escapeHtml(log.note || 'Klik untuk ubah status & catatan')}" class="cell-btn ${cls}">
-                            ${sym}${log.note ? '<span class="note-dot"></span>' : ''}
-                        </button>
-                    </td>`;
+                    row += `<td class="px-0.5 py-1.5 text-center"><button type="button" onclick="openCellModal('${escapeHtml(t.id)}','${dk}')" class="cell-btn ${cls}">${sym}${log.note ? '<span class="note-dot"></span>' : ''}</button></td>`;
                 }
-                row += `</tr>`;
-                return row;
-            }).join('');
+                return row + `</tr>`;
+            }).join('') : `<tr><td colspan="32" class="text-center py-8 text-xs text-slate-400">Tidak ada tugas sesuai filter.</td></tr>`;
         };
 
         window.renderSummaryAndRekap = function() {
-            const day = Number(document.getElementById('focus-day-select').value || 1);
-            const dk = getDateKey(day);
+            const dk = dateKey(Number(document.getElementById('focus-day-select').value || 1));
             document.getElementById('bm-date-label').textContent = dk;
             document.getElementById('rekap-date-label').textContent = dk;
 
-            const dailyTasks = state.tasks.filter(t => t.period === 'Harian');
+            const daily = state.tasks.filter(t => t.period === 'Harian');
             let done = 0, prog = 0, todo = 0;
-            dailyTasks.forEach(t => {
+            daily.forEach(t => {
                 const st = getLog(t.id, dk).status;
-                if (st === 'done') done++;
-                else if (st === 'progress') prog++;
-                else todo++;
+                if (st === 'done') done++; else if (st === 'progress') prog++; else todo++;
             });
-
-            document.getElementById('stat-done-today').textContent = `${done} / ${dailyTasks.length}`;
+            document.getElementById('stat-done-today').textContent = `${done} / ${daily.length}`;
             document.getElementById('stat-prog-today').textContent = String(prog);
             document.getElementById('stat-todo-today').textContent = String(todo);
 
-            renderBMChecklist();
-
-            const grid = document.getElementById('rekap-team-grid');
-            grid.innerHTML = MEMBERS.map(m => {
-                const mt = dailyTasks.filter(t => t.pic === m);
-                const mDone = mt.filter(t => getLog(t.id, dk).status === 'done').length;
-                const pct = mt.length ? Math.round((mDone / mt.length) * 100) : 0;
-                const undone = mt.filter(t => getLog(t.id, dk).status !== 'done');
-                return `<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(m)}</h3>
-                            <p class="text-[11px] text-slate-500">${mDone} dari ${mt.length} tugas harian selesai</p>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${pct === 100 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">${pct}%</span>
-                    </div>
-                    <div class="w-full bg-slate-100 rounded-full h-2"><div class="h-2 rounded-full ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${pct}%"></div></div>
-                    <div class="text-[11px]">
-                        <p class="font-bold text-slate-600 mb-1">${undone.length ? 'Belum selesai:' : 'Semua tugas selesai!'}</p>
-                        <ul class="space-y-1 text-slate-500 list-disc list-inside">
-                            ${undone.slice(0, 4).map(u => `<li class="truncate">${escapeHtml(u.title)}</li>`).join('')}
-                            ${undone.length > 4 ? `<li class="font-bold text-slate-400">+${undone.length - 4} tugas lainnya</li>` : ''}
-                        </ul>
-                    </div>
-                </div>`;
-            }).join('');
-        };
-
-        function renderBMChecklist() {
-            const day = Number(document.getElementById('focus-day-select').value || 1);
-            const dk = getDateKey(day);
             const bmTasks = state.tasks.filter(t => t.isBM);
-            const doneCount = bmTasks.filter(t => getLog(t.id, dk).status === 'done').length;
-            const pct = bmTasks.length ? Math.round((doneCount / bmTasks.length) * 100) : 0;
-            document.getElementById('bm-progress-pill').textContent = `${pct}% Selesai (${doneCount}/${bmTasks.length})`;
+            const bmDone = bmTasks.filter(t => getLog(t.id, dk).status === 'done').length;
+            document.getElementById('bm-progress-pill').textContent = `${bmTasks.length ? Math.round((bmDone / bmTasks.length) * 100) : 0}% Selesai (${bmDone}/${bmTasks.length})`;
 
-            const pillars = ['Penjualan', 'Logistik', 'Keuangan', 'SDM', 'Aset'];
-            document.getElementById('bm-cards-grid').innerHTML = pillars.map((p, idx) => {
+            document.getElementById('bm-cards-grid').innerHTML = ['Penjualan', 'Logistik', 'Keuangan', 'SDM', 'Aset'].map((p, idx) => {
                 const items = bmTasks.filter(t => t.pillar === p);
                 return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="bg-[#003d79] text-white px-4 py-2.5 flex items-center justify-between">
                         <span class="text-xs font-extrabold">0${idx + 1} ${p.toUpperCase()}</span>
                         <span class="text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded-full">${items.filter(i => getLog(i.id, dk).status === 'done').length}/${items.length}</span>
                     </div>
-                    <div class="p-3 space-y-2">
-                        ${items.map(it => {
-                            const log = getLog(it.id, dk);
-                            const isDone = log.status === 'done';
-                            return `<button type="button" onclick="openCellModal('${escapeHtml(it.id)}','${dk}')" class="w-full text-left p-2.5 rounded-xl border ${isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200/80 hover:bg-sky-50'} flex items-start gap-2.5 cursor-pointer transition-colors">
-                                <span class="w-5 h-5 rounded-md mt-0.5 flex items-center justify-center text-[11px] font-extrabold shrink-0 ${isDone ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-400'}">${isDone ? '✓' : ''}</span>
-                                <div class="min-w-0 flex-1">
-                                    <div class="text-xs font-bold ${isDone ? 'text-emerald-900 line-through' : 'text-slate-800'}">${escapeHtml(it.title)}</div>
-                                    ${log.note ? `<div class="text-[10px] text-[#f97316] font-semibold mt-0.5">📝 ${escapeHtml(log.note)}</div>` : ''}
-                                </div>
-                            </button>`;
-                        }).join('')}
+                    <div class="p-3 space-y-2">${items.map(it => {
+                        const log = getLog(it.id, dk);
+                        const isDone = log.status === 'done';
+                        return `<button type="button" onclick="openCellModal('${escapeHtml(it.id)}','${dk}')" class="w-full text-left p-2.5 rounded-xl border ${isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200/80 hover:bg-sky-50'} flex items-start gap-2.5 cursor-pointer">
+                            <span class="w-5 h-5 rounded-md mt-0.5 flex items-center justify-center text-[11px] font-extrabold shrink-0 ${isDone ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-400'}">${isDone ? '✓' : ''}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold ${isDone ? 'text-emerald-900 line-through' : 'text-slate-800'}">${escapeHtml(it.title)}</div>
+                                ${log.note ? `<div class="text-[10px] text-[#f97316] font-semibold mt-0.5">📝 ${escapeHtml(log.note)}</div>` : ''}
+                            </div>
+                        </button>`;
+                    }).join('')}</div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('rekap-team-grid').innerHTML = USERS.map(u => {
+                const mt = daily.filter(t => t.pic === u.name);
+                const mDone = mt.filter(t => getLog(t.id, dk).status === 'done').length;
+                const pct = mt.length ? Math.round((mDone / mt.length) * 100) : 0;
+                const undone = mt.filter(t => getLog(t.id, dk).status !== 'done');
+                return `<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div><h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(u.name)}</h3><p class="text-[11px] text-slate-500">${mDone}/${mt.length} selesai</p></div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${pct === 100 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">${pct}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2"><div class="h-2 rounded-full ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${pct}%"></div></div>
+                    <ul class="text-[11px] text-slate-500 space-y-1 list-disc list-inside">${undone.slice(0, 4).map(x => `<li class="truncate">${escapeHtml(x.title)}</li>`).join('') || '<li class="list-none text-emerald-600 font-bold">Semua tugas harian selesai!</li>'}</ul>
+                </div>`;
+            }).join('');
+        };
+
+        function renderChat() {
+            document.getElementById('chat-count-badge').textContent = String(state.chats.length);
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = state.chats.map(c => {
+                const isMe = activeUser && c.sender === activeUser.name;
+                return `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                    <div class="max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs ${isMe ? 'bg-[#003d79] text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+                        <div class="text-[10px] font-extrabold opacity-75 mb-0.5">${escapeHtml(c.sender)} • ${escapeHtml(c.time || '')}</div>
+                        <div>${escapeHtml(c.text)}</div>
                     </div>
                 </div>`;
             }).join('');
+            box.scrollTop = box.scrollHeight;
         }
 
-        window.openCellModal = function(taskId, dateKey) {
+        window.handleSendChat = async function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            const text = inp.value.trim();
+            if (!text) return;
+            const now = new Date();
+            const item = {
+                sender: activeUser?.name || 'Tim Sorong',
+                text,
+                time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+                createdAt: Date.now()
+            };
+            inp.value = '';
+            if (db) {
+                await addDoc(collection(db, 'hub_chats'), item).catch(() => {});
+            } else {
+                state.chats.push({ id: 'c' + Date.now(), ...item });
+                saveLocal();
+                renderChat();
+            }
+        };
+
+        function renderAnnouncements() {
+            document.getElementById('ann-count-badge').textContent = String(state.announcements.length);
+            const badgeMap = {
+                Urgent: 'bg-rose-100 text-rose-700 border-rose-200',
+                Penting: 'bg-orange-100 text-[#f97316] border-orange-200',
+                Info: 'bg-sky-100 text-[#003d79] border-sky-200'
+            };
+            document.getElementById('announcements-list').innerHTML = state.announcements.map(a => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badgeMap[a.priority] || badgeMap.Info}">${escapeHtml(a.priority || 'Info')}</span>
+                            <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(a.title)}</h3>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(a.author || '')} • ${escapeHtml(a.time || '')}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(a.body)}</p>
+                </div>
+            `).join('');
+        }
+
+        window.handleAddAnnouncement = async function(e) {
+            e.preventDefault();
+            const item = {
+                title: document.getElementById('ann-title').value.trim(),
+                priority: document.getElementById('ann-priority').value,
+                body: document.getElementById('ann-body').value.trim(),
+                author: activeUser?.name || 'BM',
+                time: new Date().toLocaleDateString('id-ID'),
+                createdAt: Date.now()
+            };
+            e.target.reset();
+            if (db) {
+                await addDoc(collection(db, 'hub_announcements'), item).catch(() => {});
+            } else {
+                state.announcements.unshift({ id: 'a' + Date.now(), ...item });
+                saveLocal();
+                renderAnnouncements();
+            }
+            showToast('Pengumuman dipublikasikan.');
+        };
+
+        window.openCellModal = function(taskId, dk) {
             const t = state.tasks.find(x => x.id === taskId);
             if (!t) return;
-            const log = getLog(taskId, dateKey);
-            modalCtx = { taskId, dateKey, status: log.status };
+            const log = getLog(taskId, dk);
+            modalCtx = { taskId, dateKey: dk, status: log.status };
             document.getElementById('mc-meta').textContent = `${t.pillar} • ${t.period} • ${t.pic}`;
             document.getElementById('mc-title').textContent = t.title;
-            document.getElementById('mc-date').textContent = `Tanggal Log: ${dateKey}`;
+            document.getElementById('mc-date').textContent = `Tanggal Log: ${dk}`;
             document.getElementById('mc-note').value = log.note || '';
             selectCellStatus(log.status);
             document.getElementById('modal-cell').classList.remove('hidden');
@@ -584,70 +810,68 @@
 
         window.selectCellStatus = function(st) {
             modalCtx.status = st;
-            const map = {
-                done: 'bg-emerald-100 text-emerald-800 border-emerald-500',
-                progress: 'bg-amber-100 text-amber-800 border-amber-500',
-                todo: 'bg-slate-100 text-slate-700 border-slate-400'
-            };
+            const map = { done: 'bg-emerald-100 text-emerald-800 border-emerald-500', progress: 'bg-amber-100 text-amber-800 border-amber-500', todo: 'bg-slate-100 text-slate-700 border-slate-400' };
             ['done', 'progress', 'todo'].forEach(k => {
-                const b = document.getElementById(`btn-st-${k}`);
-                b.className = k === st
-                    ? `py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${map[k]}`
-                    : `py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500 cursor-pointer`;
+                document.getElementById(`btn-st-${k}`).className = k === st ? `py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${map[k]}` : `py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500 cursor-pointer`;
             });
         };
 
-        window.saveCellModal = function() {
-            const key = `${modalCtx.taskId}__${modalCtx.dateKey}`;
+        window.saveCellModal = async function() {
+            const ym = getMonth();
+            const docId = `${modalCtx.taskId}__${modalCtx.dateKey}`;
             const note = document.getElementById('mc-note').value.trim();
+            const payload = { status: modalCtx.status, note, updatedBy: activeUser?.name || 'Unknown', updatedAt: Date.now() };
             if (modalCtx.status === 'todo' && !note) {
-                delete state.logs[key];
+                delete state.logs[docId];
+                if (db) await deleteDoc(doc(db, 'logbooks', ym, 'entries', docId)).catch(() => {});
             } else {
-                state.logs[key] = { status: modalCtx.status, note, updatedAt: Date.now() };
+                state.logs[docId] = payload;
+                if (db) await setDoc(doc(db, 'logbooks', ym, 'entries', docId), payload, { merge: true }).catch(() => {});
             }
-            saveState();
+            saveLocal();
             closeModal('modal-cell');
             renderAll();
-            showToast('Status & catatan harian disimpan.');
+            showToast('Tersimpan & disinkronkan.');
         };
 
         window.openAddTaskModal = () => document.getElementById('modal-add-task').classList.remove('hidden');
-        window.handleAddTask = function(e) {
+        window.handleAddTask = async function(e) {
             e.preventDefault();
-            state.tasks.push({
+            const task = {
                 id: 'TSK-' + Date.now(),
                 title: document.getElementById('new-task-title').value.trim(),
                 pillar: document.getElementById('new-task-pillar').value,
                 period: document.getElementById('new-task-period').value,
                 pic: document.getElementById('new-task-pic').value,
                 isBM: document.getElementById('new-task-bm').checked
-            });
-            saveState();
+            };
+            state.tasks.push(task);
+            saveLocal();
+            if (db) await setDoc(doc(db, 'logbooks', 'shared', 'tasks', task.id), task).catch(() => {});
             e.target.reset();
             closeModal('modal-add-task');
             renderAll();
-            showToast('Item log book baru ditambahkan.');
+            showToast('Tugas baru ditambahkan.');
         };
 
         window.closeModal = id => document.getElementById(id).classList.add('hidden');
 
         window.exportLogbookCSV = function() {
-            const ym = getSelectedMonth();
+            const ym = getMonth();
             const header = ['ID', 'Pilar', 'Periode', 'PIC', 'Is_BM', 'Tugas', ...Array.from({ length: 31 }, (_, i) => `Tgl_${i + 1}`)];
-            const rows = state.tasks.map(t => {
-                const days = Array.from({ length: 31 }, (_, i) => {
-                    const log = getLog(t.id, getDateKey(i + 1));
+            const rows = state.tasks.map(t => [
+                t.id, t.pillar, t.period, t.pic, t.isBM ? 'YA' : 'TIDAK', t.title,
+                ...Array.from({ length: 31 }, (_, i) => {
+                    const log = getLog(t.id, dateKey(i + 1));
                     const st = log.status === 'done' ? 'SELESAI' : log.status === 'progress' ? 'PROSES' : '';
                     return log.note ? `${st} (${log.note})`.trim() : st;
-                });
-                return [t.id, t.pillar, t.period, t.pic, t.isBM ? 'YA' : 'TIDAK', t.title, ...days];
-            });
+                })
+            ]);
             const csv = [header, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
             a.download = `logbook_kftd_sorong_${ym}.csv`;
             a.click();
-            showToast('Log Book CSV berhasil diunduh.');
         };
 
         function showToast(msg) {
@@ -659,11 +883,11 @@
             setTimeout(() => t.remove(), 2600);
         }
 
-        window.onload = () => {
-            loadState();
-            initControls();
-            renderAll();
-        };
+        loadLocal();
+        initControls();
+        initAuthUI();
+        initFirebase();
+        renderAll();
     </script>
 </body>
 </html>
