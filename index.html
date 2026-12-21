@@ -96,6 +96,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="font-extrabold text-base sm:text-lg text-[#003d79] leading-tight">KFTD Sorong Hub</h1>
                         <span id="sync-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Lokal (Belum Sync)</span>
+                        <span id="role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">STAFF</span>
                     </div>
                     <p class="text-[11px] font-medium text-slate-500">Login: <strong id="active-user-label" class="text-slate-700">-</strong> • Log Book 1–31, Chat & Pengumuman</p>
                 </div>
@@ -121,7 +122,7 @@
             </div>
         </div>
 
-        <!-- MENU TABS (LENGKAP: LOG BOOK, BM, REKAP, CHAT, PENGUMUMAN) -->
+        <!-- MENU TABS -->
         <div class="px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
             <button onclick="switchTab('matrix')" id="tab-matrix" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white cursor-pointer shrink-0">
                 <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i><span>Log Book (1–31)</span>
@@ -216,6 +217,15 @@
                     </table>
                 </div>
             </div>
+
+            <!-- AUDIT LOG PENGHAPUSAN TUGAS (KHUSUS BM) -->
+            <div id="audit-delete-box" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-2 no-print">
+                <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-[#f97316]"></i>
+                    <span>Audit Log Penghapusan Item Tugas (Khusus BM)</span>
+                </h3>
+                <ul id="audit-delete-list" class="text-[11px] text-slate-600 space-y-1"></ul>
+            </div>
         </section>
 
         <!-- VIEW 2: CHECKLIST BM -->
@@ -262,13 +272,13 @@
         <!-- VIEW 5: PENGUMUMAN -->
         <section id="view-announcements" class="hidden space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900">Papan Pengumuman Cabang</h2>
-                        <p class="text-xs text-slate-500">Instruksi kantor pusat, jadwal SO/audit, batas faktur balik, dan memo BM.</p>
+                        <p id="ann-role-hint" class="text-xs text-slate-500">Mode baca: hanya Branch Manager (BM) yang dapat mempublikasikan atau menghapus pengumuman.</p>
                     </div>
                 </div>
-                <form onsubmit="handleAddAnnouncement(event)" class="grid grid-cols-1 md:grid-cols-4 gap-2.5 pt-1">
+                <form id="ann-form" onsubmit="handleAddAnnouncement(event)" class="hidden grid-cols-1 md:grid-cols-4 gap-2.5 pt-1">
                     <input type="text" id="ann-title" required placeholder="Judul pengumuman..." class="md:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-xs">
                     <select id="ann-priority" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-bold">
                         <option value="Info">Info</option>
@@ -435,22 +445,22 @@
             'Aset': 'bg-purple-100 text-purple-800 border-purple-200'
         };
 
-        const LOCAL_KEY = 'kftd_sorong_hub_v3';
+        const LOCAL_KEY = 'kftd_sorong_hub_v4';
         const SESSION_KEY = 'kftd_sorong_session_v1';
 
         let db = null;
-        let unsubEntries = null;
-        let unsubTasks = null;
-        let unsubChat = null;
-        let unsubAnn = null;
+        let unsubEntries = null, unsubTasks = null, unsubChat = null, unsubAnn = null, unsubAudit = null;
         let activeUser = null;
         let state = {
             tasks: [...DEFAULT_TASKS],
             logs: {},
             chats: [{ id: 'c1', sender: 'Ihsan (BM)', text: 'Selamat pagi tim Sorong, mohon update checklist harian & catatan faktur balik sebelum jam 15.00.', time: '07:30' }],
-            announcements: [{ id: 'a1', title: 'Disiplin Faktur Balik & Aging', priority: 'Penting', body: 'Pastikan faktur balik dalam kota ≤ 2 hari dan luar kota ≤ 3 hari; cantumkan nomor dokumen di catatan harian.', author: 'Ihsan (BM)', time: 'Hari ini' }]
+            announcements: [{ id: 'a1', title: 'Disiplin Faktur Balik & Aging', priority: 'Penting', body: 'Pastikan faktur balik dalam kota ≤ 2 hari dan luar kota ≤ 3 hari; cantumkan nomor dokumen di catatan harian.', author: 'Ihsan (BM)', time: 'Hari ini' }],
+            auditDeletes: []
         };
         let modalCtx = { taskId: '', dateKey: '', status: 'todo' };
+
+        const isBM = () => Boolean(activeUser && activeUser.role === 'BM');
 
         function escapeHtml(s) {
             return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -475,6 +485,7 @@
                     if (p.logs) state.logs = p.logs;
                     if (Array.isArray(p.chats)) state.chats = p.chats;
                     if (Array.isArray(p.announcements)) state.announcements = p.announcements;
+                    if (Array.isArray(p.auditDeletes)) state.auditDeletes = p.auditDeletes;
                 }
             } catch (e) {}
         }
@@ -484,6 +495,22 @@
             const el = document.getElementById('sync-badge');
             el.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${mode === 'live' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`;
             el.textContent = text;
+        }
+
+        function applyRolePermissions() {
+            const bm = isBM();
+            document.getElementById('role-badge').textContent = bm ? 'BM (ADMIN)' : (activeUser?.role || 'STAFF');
+            document.getElementById('role-badge').className = bm
+                ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#003d79] text-white'
+                : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+
+            const annForm = document.getElementById('ann-form');
+            annForm.classList.toggle('hidden', !bm);
+            annForm.classList.toggle('grid', bm);
+            document.getElementById('ann-role-hint').textContent = bm
+                ? 'Mode BM aktif: Anda dapat mempublikasikan atau menghapus pengumuman.'
+                : 'Mode baca: hanya Branch Manager (BM) yang dapat mempublikasikan atau menghapus pengumuman.';
+            document.getElementById('audit-delete-box').classList.toggle('hidden', !bm);
         }
 
         function initFirebase() {
@@ -530,6 +557,7 @@
             if (!db) return;
             if (unsubChat) unsubChat();
             if (unsubAnn) unsubAnn();
+            if (unsubAudit) unsubAudit();
 
             unsubChat = onSnapshot(query(collection(db, 'hub_chats'), orderBy('createdAt', 'desc'), limit(100)), snap => {
                 const list = [];
@@ -546,6 +574,14 @@
                 saveLocal();
                 renderAnnouncements();
             });
+
+            unsubAudit = onSnapshot(query(collection(db, 'hub_audit_deletes'), orderBy('createdAt', 'desc'), limit(30)), snap => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                state.auditDeletes = list;
+                saveLocal();
+                renderAuditDeletes();
+            });
         }
 
         function initAuthUI() {
@@ -559,6 +595,7 @@
                     document.getElementById('active-user-label').textContent = `${found.name} • ${found.role}`;
                 }
             }
+            applyRolePermissions();
         }
 
         window.handlePinLogin = function(e) {
@@ -575,6 +612,7 @@
             sessionStorage.setItem(SESSION_KEY, found.name);
             document.getElementById('auth-gate').classList.add('hidden');
             document.getElementById('active-user-label').textContent = `${found.name} • ${found.role}`;
+            applyRolePermissions();
             renderAll();
             showToast(`Masuk sebagai ${found.name}`);
         };
@@ -583,6 +621,7 @@
             sessionStorage.removeItem(SESSION_KEY);
             activeUser = null;
             document.getElementById('login-pin').value = '';
+            applyRolePermissions();
             document.getElementById('auth-gate').classList.remove('hidden');
         };
 
@@ -611,10 +650,12 @@
 
         function renderAll() {
             getMonth();
+            applyRolePermissions();
             renderMatrix();
             renderSummaryAndRekap();
             renderChat();
             renderAnnouncements();
+            renderAuditDeletes();
             lucide.createIcons();
         }
 
@@ -623,8 +664,9 @@
             const pillar = document.getElementById('filter-pillar').value;
             const pic = document.getElementById('filter-pic').value;
             const [y, m] = getMonth().split('-').map(Number);
+            const bm = isBM();
 
-            let head = `<tr><th class="sticky-col-header min-w-[270px] px-3 py-2.5 text-[11px] font-extrabold text-slate-700 border-r border-slate-200">Tugas / Pilar / PIC</th>`;
+            let head = `<tr><th class="sticky-col-header min-w-[290px] px-3 py-2.5 text-[11px] font-extrabold text-slate-700 border-r border-slate-200">Tugas / Pilar / PIC</th>`;
             for (let d = 1; d <= 31; d++) {
                 const isSun = new Date(y, m - 1, d).getDay() === 0;
                 head += `<th class="px-1 py-2 text-center text-[10px] font-extrabold ${isSun ? 'bg-rose-50 text-rose-600' : 'text-slate-600'} min-w-[34px]">${d}</th>`;
@@ -640,10 +682,13 @@
             document.getElementById('matrix-tbody').innerHTML = filtered.length ? filtered.map(t => {
                 const pCls = PILLAR_COLORS[t.pillar] || 'bg-slate-100 text-slate-700 border-slate-200';
                 let row = `<tr class="hover:bg-slate-50/70"><td class="sticky-col px-3 py-2 border-r border-slate-200">
-                    <div class="flex flex-wrap items-center gap-1 mb-0.5">
-                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${pCls}">${escapeHtml(t.pillar)}</span>
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.period)}</span>
-                        ${t.isBM ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#003d79] text-white">BM</span>' : ''}
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${pCls}">${escapeHtml(t.pillar)}</span>
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.period)}</span>
+                            ${t.isBM ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#003d79] text-white">BM</span>' : ''}
+                        </div>
+                        ${bm ? `<button type="button" onclick="deleteTask('${escapeHtml(t.id)}')" title="Hapus item tugas (BM)" class="text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
                     </div>
                     <div class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</div>
                     <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(t.pic)}</div>
@@ -658,6 +703,42 @@
                 return row + `</tr>`;
             }).join('') : `<tr><td colspan="32" class="text-center py-8 text-xs text-slate-400">Tidak ada tugas sesuai filter.</td></tr>`;
         };
+
+        window.deleteTask = async function(taskId) {
+            if (!isBM()) {
+                showToast('Akses ditolak: hanya BM yang boleh menghapus item tugas.');
+                return;
+            }
+            const target = state.tasks.find(t => t.id === taskId);
+            if (!target) return;
+            if (!confirm(`Hapus tugas "${target.title}"?`)) return;
+
+            state.tasks = state.tasks.filter(t => t.id !== taskId);
+            const audit = {
+                taskId,
+                title: target.title,
+                by: activeUser.name,
+                time: new Date().toLocaleString('id-ID'),
+                createdAt: Date.now()
+            };
+            state.auditDeletes.unshift(audit);
+            saveLocal();
+
+            if (db) {
+                await deleteDoc(doc(db, 'logbooks', 'shared', 'tasks', taskId)).catch(() => {});
+                await addDoc(collection(db, 'hub_audit_deletes'), audit).catch(() => {});
+            }
+            renderAll();
+            showToast('Item tugas dihapus & dicatat di audit log.');
+        };
+
+        function renderAuditDeletes() {
+            const el = document.getElementById('audit-delete-list');
+            if (!el) return;
+            el.innerHTML = state.auditDeletes.length
+                ? state.auditDeletes.slice(0, 8).map(a => `<li>• <strong>${escapeHtml(a.title)}</strong> dihapus oleh ${escapeHtml(a.by)} (${escapeHtml(a.time)})</li>`).join('')
+                : '<li class="text-slate-400">Belum ada riwayat penghapusan tugas.</li>';
+        }
 
         window.renderSummaryAndRekap = function() {
             const dk = dateKey(Number(document.getElementById('focus-day-select').value || 1));
@@ -754,6 +835,7 @@
 
         function renderAnnouncements() {
             document.getElementById('ann-count-badge').textContent = String(state.announcements.length);
+            const bm = isBM();
             const badgeMap = {
                 Urgent: 'bg-rose-100 text-rose-700 border-rose-200',
                 Penting: 'bg-orange-100 text-[#f97316] border-orange-200',
@@ -766,20 +848,28 @@
                             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badgeMap[a.priority] || badgeMap.Info}">${escapeHtml(a.priority || 'Info')}</span>
                             <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(a.title)}</h3>
                         </div>
-                        <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(a.author || '')} • ${escapeHtml(a.time || '')}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(a.author || '')} • ${escapeHtml(a.time || '')}</span>
+                            ${bm ? `<button type="button" onclick="deleteAnnouncement('${escapeHtml(a.id)}')" title="Hapus pengumuman (BM)" class="text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>
                     </div>
                     <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(a.body)}</p>
                 </div>
             `).join('');
+            lucide.createIcons();
         }
 
         window.handleAddAnnouncement = async function(e) {
             e.preventDefault();
+            if (!isBM()) {
+                showToast('Akses ditolak: hanya BM yang boleh mempublikasikan pengumuman.');
+                return;
+            }
             const item = {
                 title: document.getElementById('ann-title').value.trim(),
                 priority: document.getElementById('ann-priority').value,
                 body: document.getElementById('ann-body').value.trim(),
-                author: activeUser?.name || 'BM',
+                author: activeUser.name,
                 time: new Date().toLocaleDateString('id-ID'),
                 createdAt: Date.now()
             };
@@ -792,6 +882,18 @@
                 renderAnnouncements();
             }
             showToast('Pengumuman dipublikasikan.');
+        };
+
+        window.deleteAnnouncement = async function(annId) {
+            if (!isBM()) {
+                showToast('Akses ditolak: hanya BM yang boleh menghapus pengumuman.');
+                return;
+            }
+            state.announcements = state.announcements.filter(a => a.id !== annId);
+            saveLocal();
+            if (db) await deleteDoc(doc(db, 'hub_announcements', annId)).catch(() => {});
+            renderAnnouncements();
+            showToast('Pengumuman dihapus.');
         };
 
         window.openCellModal = function(taskId, dk) {
