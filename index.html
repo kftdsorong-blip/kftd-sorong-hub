@@ -95,7 +95,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="font-extrabold text-base sm:text-lg text-[#003d79] leading-tight">KFTD Sorong Hub</h1>
-                        <span id="sync-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Lokal (Belum Sync)</span>
+                        <span id="sync-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Menghubungkan...</span>
                         <span id="role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">STAFF</span>
                     </div>
                     <p class="text-[11px] font-medium text-slate-500">Login: <strong id="active-user-label" class="text-slate-700">-</strong> • Log Book 1–31, Chat & Pengumuman</p>
@@ -379,12 +379,15 @@
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, addDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-        // Isi apiKey & appId dari Firebase Console untuk project kftd-sorong-hub-72b6f
-        const FIREBASE_CONFIG = {
-            apiKey: '',
-            authDomain: 'kftd-sorong-hub-72b6f.firebaseapp.com',
-            projectId: 'kftd-sorong-hub-72b6f',
-            appId: ''
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyDcvogvHmqyO7VFDr_2cBPr0oTHkOSbYss",
+            authDomain: "kftd-sorong-hub-72b6f.firebaseapp.com",
+            projectId: "kftd-sorong-hub-72b6f",
+            storageBucket: "kftd-sorong-hub-72b6f.firebasestorage.app",
+            messagingSenderId: "843568169669",
+            appId: "1:843568169669:web:b0f6b1a43d84ee63ae66ac",
+            measurementId: "G-CL24DLDBV8"
         };
 
         const USERS = [
@@ -445,7 +448,7 @@
             'Aset': 'bg-purple-100 text-purple-800 border-purple-200'
         };
 
-        const LOCAL_KEY = 'kftd_sorong_hub_v4';
+        const LOCAL_KEY = 'kftd_sorong_hub_v5';
         const SESSION_KEY = 'kftd_sorong_session_v1';
 
         let db = null;
@@ -514,12 +517,8 @@
         }
 
         function initFirebase() {
-            if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.appId) {
-                setSyncBadge('local', 'Lokal (Isi Config Firebase)');
-                return;
-            }
             try {
-                const app = initializeApp(FIREBASE_CONFIG);
+                const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 subscribeMonth(getMonth());
                 subscribeHubStreams();
