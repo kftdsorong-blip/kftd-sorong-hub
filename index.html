@@ -18,32 +18,23 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         .kf-header-bar { background: linear-gradient(90deg, #003d79 0%, #0056a3 60%, #f97316 100%); }
-        .sticky-col { position: sticky; left: 0; z-index: 10; background: #ffffff; }
-        .sticky-col-header { position: sticky; left: 0; z-index: 20; background: #f8fafc; }
-        .cell-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            font-weight: 800;
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        .cal-day {
+            min-height: 76px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.14s ease;
             cursor: pointer;
-            position: relative;
+            text-align: left;
         }
-        .cell-btn:hover:not(:disabled) { transform: scale(1.08); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15); }
-        .note-dot {
-            position: absolute;
-            top: 2px;
-            right: 2px;
-            width: 6px;
-            height: 6px;
-            border-radius: 9999px;
-            background: #f97316;
-            border: 1px solid #ffffff;
-        }
+        .cal-day:hover { border-color: #003d79; box-shadow: 0 4px 12px rgba(0, 61, 121, 0.08); transform: translateY(-1px); }
+        .cal-day.is-selected { border: 2px solid #003d79; background: #eff6ff; box-shadow: 0 0 0 2px rgba(0, 61, 121, 0.12); }
+        .cal-day.is-empty { background: #f8fafc; border-style: dashed; border-color: #e2e8f0; cursor: default; }
+        .cal-day.is-empty:hover { transform: none; box-shadow: none; }
         @media print {
             .no-print { display: none !important; }
             body { background: #fff; }
@@ -125,7 +116,7 @@
             <div class="flex items-center gap-1 overflow-x-auto">
                 <button onclick="switchTab('ringkasan')" id="tab-ringkasan" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#003d79] text-white cursor-pointer shrink-0">Ringkasan</button>
                 <button onclick="switchTab('matrix')" id="tab-matrix" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">
-                    <span>Tugas</span><span id="task-count-badge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700">0</span>
+                    <span>Kalender Tugas</span><span id="task-count-badge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700">0</span>
                 </button>
                 <button onclick="switchTab('chat')" id="tab-chat" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">Chat &amp; Pengumuman</button>
                 <button onclick="switchTab('jadwal')" id="tab-jadwal" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">Jadwal &amp; Check-in</button>
@@ -188,18 +179,18 @@
             </div>
         </section>
 
-        <!-- TAB 2: TUGAS / LOG BOOK 1-31 -->
+        <!-- TAB 2: KALENDER TUGAS (ALA HP) -->
         <section id="view-matrix" class="hidden space-y-4">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
                     <div>
-                        <p class="text-[11px] font-bold text-slate-500">Tanggal Pantau</p>
-                        <select id="focus-day-select" onchange="renderSummaryAndRekap()" class="mt-1 text-lg font-extrabold text-[#003d79] bg-sky-50 border border-sky-200 rounded-lg px-2 py-0.5 cursor-pointer"></select>
+                        <p class="text-[11px] font-bold text-slate-500">Tanggal Dipilih</p>
+                        <p id="focus-day-label" class="mt-1 text-base font-extrabold text-[#003d79]">-</p>
                     </div>
                     <i data-lucide="calendar-days" class="w-5 h-5 text-[#003d79]"></i>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
-                    <p class="text-[11px] font-bold text-slate-500">Selesai (Tgl Terpilih)</p>
+                    <p class="text-[11px] font-bold text-slate-500">Selesai (Tgl Dipilih)</p>
                     <p id="stat-done-today" class="text-xl font-extrabold text-emerald-600 mt-1">0 / 0</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
@@ -212,13 +203,14 @@
                 </div>
             </div>
 
+            <!-- FILTER -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
                 <div class="flex flex-wrap items-center gap-2">
                     <select id="filter-period" onchange="renderMatrix()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
-                        <option value="ALL">Semua Periode</option>
-                        <option value="Harian" selected>Harian</option>
-                        <option value="Mingguan">Mingguan</option>
-                        <option value="Bulanan">Bulanan</option>
+                        <option value="ALL" selected>Semua Periode</option>
+                        <option value="Harian">Harian</option>
+                        <option value="Mingguan">Mingguan (Sabtu)</option>
+                        <option value="Bulanan">Bulanan (Tgl 25)</option>
                         <option value="3 Bulanan">3 Bulanan</option>
                         <option value="6 Bulanan">6 Bulanan</option>
                         <option value="Tahunan">Tahunan</option>
@@ -234,17 +226,40 @@
                     <select id="filter-pic" onchange="renderMatrix()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"></select>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-600">
-                    <span>✓ Selesai</span><span>~ Proses</span><span>· Belum</span><span class="text-[#f97316]">● Catatan</span>
-                    <span class="text-slate-400">— Mingguan: Sabtu • Bulanan: Tgl 25</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Selesai</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Proses</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>Belum</span>
+                    <span class="text-[#003d79]">Sab: Mingguan • 25: Bulanan</span>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full border-collapse text-left">
-                        <thead id="matrix-thead" class="bg-slate-50 border-b border-slate-200"></thead>
-                        <tbody id="matrix-tbody" class="divide-y divide-slate-100"></tbody>
-                    </table>
+            <!-- KALENDER + PANEL TUGAS HARIAN -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 id="calendar-month-title" class="text-sm sm:text-base font-extrabold text-[#003d79]">Kalender</h2>
+                        <div class="flex items-center gap-1.5 no-print">
+                            <button onclick="shiftMonth(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">‹</button>
+                            <button onclick="jumpToday()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#003d79] text-xs font-extrabold cursor-pointer">Hari Ini</button>
+                            <button onclick="shiftMonth(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">›</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold text-slate-500 pb-1">
+                        <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div class="text-[#003d79]">Sab</div><div class="text-rose-500">Min</div>
+                    </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+                </div>
+
+                <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-[#f97316]">Daftar Tugas Tanggal Dipilih</p>
+                            <h3 id="selected-day-heading" class="text-sm font-extrabold text-slate-900">-</h3>
+                        </div>
+                        <span id="selected-day-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0/0</span>
+                    </div>
+                    <div id="selected-day-tasks" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
                 </div>
             </div>
 
@@ -344,7 +359,7 @@
         <section id="view-leaderboard" class="hidden space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5">
                 <h2 class="text-base font-extrabold text-slate-900">Leaderboard Kepatuhan Tim</h2>
-                <p class="text-xs text-slate-500">Peringkat penyelesaian tugas harian pada tanggal terpilih.</p>
+                <p class="text-xs text-slate-500">Peringkat penyelesaian tugas pada tanggal terpilih.</p>
             </div>
             <div id="leaderboard-list" class="space-y-2.5"></div>
         </section>
@@ -435,7 +450,6 @@
             measurementId: "G-CL24DLDBV8"
         };
 
-        // Ganti PIN sebelum pemakaian permanen
         const USERS = [
             { name: 'Ihsan (BM)', code: 'IH', role: 'BM', pin: '9999' },
             { name: 'Wardah (KTU)', code: 'IW', role: 'STAFF', pin: '1234' },
@@ -467,7 +481,8 @@
         const LOCAL_KEY = 'kftd_sorong_hub_workspace_v2';
         const SESSION_KEY = 'kftd_sorong_session_v1';
 
-        let db = null, activeUser = null, modalCtx = { taskId: '', dateKey: '', status: 'todo' };
+        let db = null, activeUser = null, selectedDay = new Date().getDate();
+        let modalCtx = { taskId: '', dateKey: '', status: 'todo' };
         let unsubs = [];
         let state = {
             tasks: [...DEFAULT_TASKS],
@@ -591,12 +606,31 @@
             document.getElementById('filter-pic').innerHTML = `<option value="ALL">Semua Tim / PIC</option>` + USERS.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
             document.getElementById('new-task-pic').innerHTML = USERS.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
             document.getElementById('kpi-pic').innerHTML = USERS.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
-            const daySel = document.getElementById('focus-day-select');
-            const today = new Date().getDate();
-            daySel.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${i + 1 === today ? 'selected' : ''}>Tgl ${i + 1}</option>`).join('');
+            getMonth();
         }
 
-        window.onMonthChange = () => { subscribeAll(getMonth()); renderAll(); };
+        window.onMonthChange = () => {
+            const [y, m] = getMonth().split('-').map(Number);
+            const maxD = new Date(y, m, 0).getDate();
+            if (selectedDay > maxD) selectedDay = maxD;
+            subscribeAll(getMonth());
+            renderAll();
+        };
+
+        window.shiftMonth = function(delta) {
+            const [y, m] = getMonth().split('-').map(Number);
+            const dt = new Date(y, m - 1 + delta, 1);
+            document.getElementById('filter-month').value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+            window.onMonthChange();
+        };
+
+        window.jumpToday = function() {
+            const n = new Date();
+            document.getElementById('filter-month').value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`;
+            selectedDay = n.getDate();
+            subscribeAll(getMonth());
+            renderAll();
+        };
 
         window.switchTab = function(name) {
             ['ringkasan', 'matrix', 'chat', 'jadwal', 'dokumen', 'kpi', 'coldchain', 'leaderboard'].forEach(t => {
@@ -712,41 +746,126 @@
             renderAll();
         };
 
-        window.renderMatrix = function() {
+        function getFilteredTasks() {
             const period = document.getElementById('filter-period').value;
             const pillar = document.getElementById('filter-pillar').value;
             const pic = document.getElementById('filter-pic').value;
-            const ym = getMonth();
-            const bm = isBM();
+            return state.tasks.filter(t => (period === 'ALL' || t.period === period) && (pillar === 'ALL' || t.pillar === pillar) && (pic === 'ALL' || t.pic === pic));
+        }
 
-            let head = `<tr><th class="sticky-col-header min-w-[280px] px-3 py-2 text-[11px] font-extrabold border-r border-slate-200">Tugas</th>`;
-            for (let d = 1; d <= 31; d++) head += `<th class="px-1 py-2 text-center text-[10px] font-extrabold min-w-[34px]">${d}</th>`;
-            document.getElementById('matrix-thead').innerHTML = head + '</tr>';
-
-            const filtered = state.tasks.filter(t => (period === 'ALL' || t.period === period) && (pillar === 'ALL' || t.pillar === pillar) && (pic === 'ALL' || t.pic === pic));
-            document.getElementById('matrix-tbody').innerHTML = filtered.map(t => {
-                let row = `<tr><td class="sticky-col px-3 py-2 border-r border-slate-200">
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100">${escapeHtml(t.pillar)} • ${escapeHtml(t.period)}</span>
-                        ${bm ? `<button onclick="deleteTask('${escapeHtml(t.id)}')" class="text-rose-500 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
-                    </div>
-                    <div class="text-xs font-bold">${escapeHtml(t.title)}</div>
-                    <div class="text-[10px] text-slate-400">${escapeHtml(t.pic)}</div>
-                </td>`;
-                for (let d = 1; d <= 31; d++) {
-                    const dk = dateKey(d);
-                    if (!isTaskScheduledOnDay(t, ym, d)) {
-                        row += `<td class="px-0.5 py-1.5 text-center"><span class="cell-btn bg-slate-50 text-slate-300 opacity-45 cursor-not-allowed" title="Tidak terjadwal (${escapeHtml(t.period)})">—</span></td>`;
-                        continue;
-                    }
-                    const log = getLog(t.id, dk);
-                    const cls = log.status === 'done' ? 'bg-emerald-100 text-emerald-700' : log.status === 'progress' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-400';
-                    const sym = log.status === 'done' ? '✓' : log.status === 'progress' ? '~' : '·';
-                    row += `<td class="px-0.5 py-1.5 text-center"><button onclick="openCellModal('${escapeHtml(t.id)}','${dk}')" class="cell-btn ${cls}">${sym}${log.note ? '<span class="note-dot"></span>' : ''}</button></td>`;
-                }
-                return row + '</tr>';
-            }).join('');
+        window.selectCalendarDay = function(d) {
+            selectedDay = d;
+            renderMatrix();
+            renderSummaryAndRekap();
+            renderLeaderboard();
         };
+
+        window.renderMatrix = function() {
+            const ym = getMonth();
+            const [y, m] = ym.split('-').map(Number);
+            const daysInMonth = new Date(y, m, 0).getDate();
+            if (selectedDay > daysInMonth) selectedDay = daysInMonth;
+
+            const monthLabel = new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            document.getElementById('calendar-month-title').textContent = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
+
+            const firstWeekday = (new Date(y, m - 1, 1).getDay() + 6) % 7; // Sen=0 ... Min=6
+            const filteredTasks = getFilteredTasks();
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === y && (today.getMonth() + 1) === m;
+
+            let cells = '';
+            for (let i = 0; i < firstWeekday; i++) {
+                cells += `<div class="cal-day is-empty"></div>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dk = dateKey(d);
+                const dayTasks = filteredTasks.filter(t => isTaskScheduledOnDay(t, ym, d));
+                const doneCount = dayTasks.filter(t => getLog(t.id, dk).status === 'done').length;
+                const progCount = dayTasks.filter(t => getLog(t.id, dk).status === 'progress').length;
+                const hasNote = dayTasks.some(t => Boolean(getLog(t.id, dk).note));
+                const dt = new Date(y, m - 1, d);
+                const isSat = dt.getDay() === 6;
+                const is25 = d === 25;
+                const isSelected = d === selectedDay;
+                const isToday = isCurrentMonth && d === today.getDate();
+
+                const dotColor = dayTasks.length === 0
+                    ? 'bg-slate-200'
+                    : doneCount === dayTasks.length
+                        ? 'bg-emerald-500'
+                        : (doneCount > 0 || progCount > 0)
+                            ? 'bg-amber-400'
+                            : 'bg-slate-300';
+
+                cells += `
+                    <button type="button" onclick="selectCalendarDay(${d})" class="cal-day ${isSelected ? 'is-selected' : ''}">
+                        <div class="flex items-center justify-between gap-1 w-full">
+                            <span class="text-xs font-extrabold ${isToday ? 'bg-[#f97316] text-white w-6 h-6 rounded-full inline-flex items-center justify-center' : 'text-slate-800'}">${d}</span>
+                            <div class="flex items-center gap-0.5">
+                                ${isSat ? '<span class="text-[9px] font-extrabold px-1 rounded bg-sky-100 text-[#003d79]">Sab</span>' : ''}
+                                ${is25 ? '<span class="text-[9px] font-extrabold px-1 rounded bg-orange-100 text-[#f97316]">25</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 w-full mt-2">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600">
+                                <span class="w-2 h-2 rounded-full ${dotColor}"></span>${doneCount}/${dayTasks.length}
+                            </span>
+                            ${hasNote ? '<span class="w-1.5 h-1.5 rounded-full bg-[#f97316]" title="Ada catatan"></span>' : ''}
+                        </div>
+                    </button>
+                `;
+            }
+            document.getElementById('calendar-grid').innerHTML = cells;
+            renderSelectedDayPanel(filteredTasks, ym, selectedDay);
+        };
+
+        function renderSelectedDayPanel(filteredTasks, ym, day) {
+            const dk = dateKey(day);
+            const [y, m] = ym.split('-').map(Number);
+            const fullDateText = new Date(y, m - 1, day).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const dayTasks = filteredTasks.filter(t => isTaskScheduledOnDay(t, ym, day));
+            const doneCount = dayTasks.filter(t => getLog(t.id, dk).status === 'done').length;
+
+            document.getElementById('selected-day-heading').textContent = fullDateText;
+            document.getElementById('selected-day-badge').textContent = `${doneCount}/${dayTasks.length} Selesai`;
+
+            if (!dayTasks.length) {
+                document.getElementById('selected-day-tasks').innerHTML = `<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-xl">Tidak ada tugas terjadwal pada tanggal ini.</div>`;
+                return;
+            }
+
+            const bm = isBM();
+            document.getElementById('selected-day-tasks').innerHTML = dayTasks.map(t => {
+                const log = getLog(t.id, dk);
+                const badgeClass = log.status === 'done'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : log.status === 'progress'
+                        ? 'bg-amber-100 text-amber-800 border-amber-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200';
+                const label = log.status === 'done' ? '✓ Selesai' : log.status === 'progress' ? '~ Proses' : '· Belum';
+                return `
+                    <div class="border border-slate-200 rounded-xl p-3 space-y-2 hover:border-slate-300">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-0.5 min-w-0">
+                                <div class="flex flex-wrap items-center gap-1">
+                                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-50 text-[#003d79]">${escapeHtml(t.pillar)}</span>
+                                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.period)}</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-900">${escapeHtml(t.title)}</p>
+                                <p class="text-[10px] text-slate-500">PIC: ${escapeHtml(t.pic)}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openCellModal('${escapeHtml(t.id)}','${dk}')" class="text-[10px] font-extrabold px-2 py-1 rounded-lg border ${badgeClass} cursor-pointer">${label}</button>
+                                ${bm ? `<button onclick="deleteTask('${escapeHtml(t.id)}')" class="text-rose-500 p-1 cursor-pointer" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                            </div>
+                        </div>
+                        ${log.note ? `<p class="text-[11px] bg-orange-50/70 text-slate-700 border border-orange-100 rounded-lg px-2.5 py-1.5">Catatan: ${escapeHtml(log.note)}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
 
         window.deleteTask = async function(id) {
             if (!isBM()) return showToast('Hanya BM yang boleh menghapus tugas.');
@@ -764,11 +883,13 @@
         };
 
         window.renderSummaryAndRekap = function() {
-            const dk = dateKey(Number(document.getElementById('focus-day-select').value || 1));
-            const daily = state.tasks.filter(t => t.period === 'Harian');
-            const done = daily.filter(t => getLog(t.id, dk).status === 'done').length;
-            document.getElementById('stat-done-today').textContent = `${done} / ${daily.length}`;
-            document.getElementById('stat-todo-today').textContent = String(daily.length - done);
+            const ym = getMonth();
+            const dk = dateKey(selectedDay);
+            const scheduled = getFilteredTasks().filter(t => isTaskScheduledOnDay(t, ym, selectedDay));
+            const done = scheduled.filter(t => getLog(t.id, dk).status === 'done').length;
+            document.getElementById('focus-day-label').textContent = dk;
+            document.getElementById('stat-done-today').textContent = `${done} / ${scheduled.length}`;
+            document.getElementById('stat-todo-today').textContent = String(scheduled.length - done);
             document.getElementById('audit-delete-list').innerHTML = state.auditDeletes.slice(0, 8).map(a => `<li>• <strong>${escapeHtml(a.title)}</strong> oleh ${escapeHtml(a.by)} (${escapeHtml(a.time)})</li>`).join('') || '<li class="text-slate-400">Belum ada riwayat.</li>';
         };
 
@@ -848,10 +969,11 @@
         }
 
         function renderLeaderboard() {
-            const dk = dateKey(Number(document.getElementById('focus-day-select').value || 1));
-            const daily = state.tasks.filter(t => t.period === 'Harian');
+            const ym = getMonth();
+            const dk = dateKey(selectedDay);
+            const scheduled = state.tasks.filter(t => isTaskScheduledOnDay(t, ym, selectedDay));
             const rows = USERS.map(u => {
-                const mt = daily.filter(t => t.pic === u.name);
+                const mt = scheduled.filter(t => t.pic === u.name);
                 const done = mt.filter(t => getLog(t.id, dk).status === 'done').length;
                 return { name: u.name, done, total: mt.length, pct: mt.length ? Math.round((done / mt.length) * 100) : 0 };
             }).sort((a, b) => b.pct - a.pct);
@@ -907,10 +1029,11 @@
         };
 
         window.copyWhatsAppReport = function() {
-            const dk = dateKey(Number(document.getElementById('focus-day-select').value || 1));
-            const daily = state.tasks.filter(t => t.period === 'Harian');
-            const done = daily.filter(t => getLog(t.id, dk).status === 'done').length;
-            const txt = `*KFTD Sorong Hub — Laporan ${dk}*\nTugas Harian: ${done}/${daily.length} selesai\nKPI Rata-rata: ${document.getElementById('stat-kpi-avg').textContent}`;
+            const ym = getMonth();
+            const dk = dateKey(selectedDay);
+            const scheduled = state.tasks.filter(t => isTaskScheduledOnDay(t, ym, selectedDay));
+            const done = scheduled.filter(t => getLog(t.id, dk).status === 'done').length;
+            const txt = `*KFTD Sorong Hub — Laporan ${dk}*\nTugas Terjadwal: ${done}/${scheduled.length} selesai\nKPI Rata-rata: ${document.getElementById('stat-kpi-avg').textContent}`;
             navigator.clipboard?.writeText(txt);
             showToast('Laporan WA disalin.');
         };
