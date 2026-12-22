@@ -1165,7 +1165,7 @@
             members: [...defaultMembers],
             bsc: [...DEFAULT_BSC_DATA],
             chats: [], announcements: [], schedules: [], tasks: [...DIVISION_DAILY_TASKS],
-            questions: [], documents: [], coldchain: [], shipments: [], neared: [], logbook: [], logbook: []
+            questions: [], documents: [], coldchain: [], shipments: [], neared: [], logbook: []
         };
 
         let activeUserId = sessionStorage.getItem(SESSION_AUTH_KEY) || '';
@@ -1291,7 +1291,8 @@
             const memberId = document.getElementById('login-member-select').value;
             const pin = (document.getElementById('login-pin-input').value || '').trim();
             const errEl = document.getElementById('login-error-msg');
-            const member = appState.members.find(m => m.id === memberId);
+            const pool = (Array.isArray(appState.members) && appState.members.length) ? appState.members : defaultMembers;
+            const member = pool.find(m => m.id === memberId);
             const expectedPin = member?.pin || MEMBER_PINS[memberId] || DEFAULT_NEW_MEMBER_PIN;
             if (!member || pin !== String(expectedPin)) {
                 errEl.textContent = 'PIN salah atau akun tidak ditemukan.';
@@ -2271,11 +2272,15 @@
             showToast('CSV Logbook diunduh!');
         };
 
-        window.onload = () => {
+        function startApp() {
             renderLoginOptions();
             applyAuthVisibility();
             initRealtimeEngine();
-        };
+        }
+        window.onload = startApp;
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(startApp, 0);
+        }
     </script>
 </body>
 </html>
