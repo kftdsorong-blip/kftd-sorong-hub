@@ -1267,8 +1267,10 @@
         function renderLoginOptions() {
             const sel = document.getElementById('login-member-select');
             if (!sel) return;
+            const list = (Array.isArray(appState.members) && appState.members.length) ? appState.members : defaultMembers;
             const prev = sel.value || activeUserId || 'M1';
-            sel.innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.id)}" ${m.id === prev ? 'selected' : ''}>${escapeHtml(m.name)} — ${escapeHtml(m.role)}</option>`).join('');
+            sel.innerHTML = list.map(m => `<option value="${escapeHtml(m.id)}" ${m.id === prev ? 'selected' : ''}>${escapeHtml(m.name)} — ${escapeHtml(m.role)}</option>`).join('');
+            if (!sel.value && list.length) sel.value = list[0].id;
         }
         function applyAuthVisibility() {
             const gate = document.getElementById('auth-gate');
@@ -2263,7 +2265,8 @@
             const list = Array.isArray(appState.logbook) ? appState.logbook : [];
             const rows = [['id', 'date', 'shift', 'category', 'pic', 'status', 'title', 'notes', 'followup']];
             list.forEach(item => rows.push([item.id, item.date, item.shift, item.category, item.pic, item.status, item.title, item.notes, item.followup]));
-            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join('
+')).join('
 ');
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
