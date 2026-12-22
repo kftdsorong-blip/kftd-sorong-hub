@@ -180,6 +180,10 @@
                         <button type="button" onclick="switchMainTab('leaderboard')" id="tab-btn-leaderboard" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
                             <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Leaderboard Tim</span>
                         </button>
+                        <button type="button" onclick="switchMainTab('logbook')" id="tab-btn-logbook" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer shrink-0">
+                            <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i><span>Logbook</span>
+                            <span id="badge-total-logbook" class="ml-0.5 px-1.5 py-0.2 bg-orange-100 text-[#f97316] rounded-full text-[10px]">0</span>
+                        </button>
                     </nav>
 
                     <div class="flex items-center gap-2">
@@ -570,6 +574,90 @@
                 </div>
                 <div id="leaderboard-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
+
+            <!-- VIEW 9: LOGBOOK HARIAN CABANG -->
+            <div id="view-logbook" class="hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-base font-extrabold text-slate-900">Logbook Operasional Harian — <span class="text-[#003d79]">KFTD Cabang Sorong</span></h2>
+                            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sky-50 text-[#003d79] border border-sky-200">CDOB &amp; Audit Trail</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Catatan harian shift, serah terima, kunjungan outlet, insiden, dan tindak lanjut (tersinkronisasi ke Cloud &amp; Local).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportLogbookCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4"></i><span>Ekspor CSV</span>
+                        </button>
+                        <button type="button" onclick="openLogbookModal()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-extrabold rounded-xl shadow-xs cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Catatan Logbook</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Ringkas Logbook -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="cicle-card p-4">
+                        <div class="text-[11px] font-bold text-slate-500">Total Entri Logbook</div>
+                        <div id="logbook-kpi-total" class="text-2xl font-extrabold text-[#003d79] mt-1">0</div>
+                    </div>
+                    <div class="cicle-card p-4">
+                        <div class="text-[11px] font-bold text-slate-500">Entri Hari Ini</div>
+                        <div id="logbook-kpi-today" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+                    </div>
+                    <div class="cicle-card p-4">
+                        <div class="text-[11px] font-bold text-slate-500">Perlu Tindak Lanjut</div>
+                        <div id="logbook-kpi-open" class="text-2xl font-extrabold text-[#f97316] mt-1">0</div>
+                    </div>
+                    <div class="cicle-card p-4">
+                        <div class="text-[11px] font-bold text-slate-500">Terselesaikan / Verified</div>
+                        <div id="logbook-kpi-done" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    <div class="relative lg:col-span-2">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="logbook-search" oninput="renderLogbook()" placeholder="Cari aktivitas, outlet, batch, atau tindak lanjut..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00AEEF]">
+                    </div>
+                    <select id="logbook-filter-category" onchange="renderLogbook()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+                        <option value="ALL">Semua Kategori</option>
+                        <option value="Operasional Harian">Operasional Harian</option>
+                        <option value="Cold Chain & Gudang">Cold Chain &amp; Gudang</option>
+                        <option value="Kunjungan & Sales">Kunjungan &amp; Sales</option>
+                        <option value="Inkaso & Keuangan">Inkaso &amp; Keuangan</option>
+                        <option value="Tender & e-Katalog">Tender &amp; e-Katalog</option>
+                        <option value="Insiden / Deviasi">Insiden / Deviasi</option>
+                    </select>
+                    <select id="logbook-filter-status" onchange="renderLogbook()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+                        <option value="ALL">Semua Status</option>
+                        <option value="Open">Open</option>
+                        <option value="Follow-up">Follow-up</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                    <input type="date" id="logbook-filter-date" onchange="renderLogbook()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
+                </div>
+
+                <!-- Tabel Logbook -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs min-w-[780px]">
+                            <thead class="text-[10px] uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Tanggal &amp; Shift</th>
+                                    <th class="py-3 px-4">Kategori</th>
+                                    <th class="py-3 px-4">Aktivitas &amp; Catatan</th>
+                                    <th class="py-3 px-4">PIC</th>
+                                    <th class="py-3 px-4 text-center">Status</th>
+                                    <th class="py-3 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logbook-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -671,6 +759,78 @@
                     <div class="flex gap-2 ml-auto">
                         <button type="button" onclick="closeModal('modal-bsc')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
                         <button type="submit" class="px-5 py-2 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-extrabold rounded-xl shadow-xs cursor-pointer">Simpan Sasaran</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL LOGBOOK -->
+    <div id="modal-logbook" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="logbook-modal-heading" class="text-base font-extrabold text-[#003d79]">Tambah Catatan Logbook</h3>
+                <button type="button" onclick="closeModal('modal-logbook')" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSaveLogbook(event)" class="space-y-3.5">
+                <input type="hidden" id="logbook-edit-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal *</label>
+                        <input type="date" id="lb-date" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Shift / Waktu</label>
+                        <select id="lb-shift" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="Pagi (08:00-12:00)">Pagi (08:00-12:00)</option>
+                            <option value="Siang (12:00-16:00)">Siang (12:00-16:00)</option>
+                            <option value="Sore (16:00-18:00)">Sore (16:00-18:00)</option>
+                            <option value="Evaluasi / Lembur">Evaluasi / Lembur</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                        <select id="lb-category" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="Operasional Harian">Operasional Harian</option>
+                            <option value="Cold Chain & Gudang">Cold Chain &amp; Gudang</option>
+                            <option value="Kunjungan & Sales">Kunjungan &amp; Sales</option>
+                            <option value="Inkaso & Keuangan">Inkaso &amp; Keuangan</option>
+                            <option value="Tender & e-Katalog">Tender &amp; e-Katalog</option>
+                            <option value="Insiden / Deviasi">Insiden / Deviasi</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">PIC Pencatat *</label>
+                        <select id="lb-pic" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                        <select id="lb-status" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                            <option value="Selesai">Selesai</option>
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Open">Open</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul / Ringkasan Aktivitas *</label>
+                    <input type="text" id="lb-title" required placeholder="Contoh: Serah terima dokumen faktur RSUD Sorong" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Detail Catatan / Temuan</label>
+                    <textarea id="lb-notes" rows="3" placeholder="Tuliskan detail, nomor batch/faktur, kondisi suhu, atau respon klien..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tindak Lanjut (CAPA / Next Step)</label>
+                    <input type="text" id="lb-followup" placeholder="Contoh: Konfirmasi pembayaran ke Hapsa sebelum Jumat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div class="pt-2 flex items-center justify-between">
+                    <button type="button" id="btn-delete-logbook" onclick="deleteLogbookFromModal()" class="hidden text-xs font-bold text-rose-600 hover:underline cursor-pointer">Hapus Catatan</button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('modal-logbook')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+                        <button type="submit" class="px-4 py-2 bg-[#003d79] hover:bg-[#002d5a] text-white text-xs font-extrabold rounded-xl cursor-pointer">Simpan Logbook</button>
                     </div>
                 </div>
             </form>
@@ -1005,7 +1165,7 @@
             members: [...defaultMembers],
             bsc: [...DEFAULT_BSC_DATA],
             chats: [], announcements: [], schedules: [], tasks: [...DIVISION_DAILY_TASKS],
-            questions: [], documents: [], coldchain: [], shipments: [], neared: []
+            questions: [], documents: [], coldchain: [], shipments: [], neared: [], logbook: [], logbook: []
         };
 
         let activeUserId = sessionStorage.getItem(SESSION_AUTH_KEY) || '';
@@ -1214,6 +1374,7 @@
                 if (!Array.isArray(appState.coldchain)) appState.coldchain = [];
                 if (!Array.isArray(appState.shipments)) appState.shipments = [];
                 if (!Array.isArray(appState.neared)) appState.neared = [];
+                if (!Array.isArray(appState.logbook)) appState.logbook = [];
             } catch (e) {
                 appState.coldchain = [];
                 appState.shipments = [];
@@ -1283,7 +1444,7 @@
                     isCloudConnected = true;
                     const wsId = getWorkspaceId();
                     updateSyncBadge(true, '● Online Real-Time', `Terhubung ke Cloud (${wsId}).`);
-                    ['members', 'bsc', 'chats', 'announcements', 'schedules', 'tasks', 'questions', 'documents', 'coldchain', 'shipments', 'neared'].forEach(colName => {
+                    ['members', 'bsc', 'chats', 'announcements', 'schedules', 'tasks', 'questions', 'documents', 'coldchain', 'shipments', 'neared', 'logbook'].forEach(colName => {
                         const unsub = onSnapshot(collection(db, 'artifacts', wsId, 'public', 'data', colName), (snap) => {
                             const items = [];
                             snap.forEach(d => items.push({ id: d.id, ...d.data() }));
@@ -1322,11 +1483,12 @@
             if (resetBtn) resetBtn.classList.toggle('hidden', !isBranchManager());
             renderMembersHeader(); renderSmartReminder(); renderBSC(); renderChatCard();
             renderAnnouncementsCard(); renderSchedulesCard(); renderTasksCard(); renderQuestionsCard();
-            renderDocsCard(); renderKanbanBoard(); renderFarmasiSection(); renderLeaderboard();
+            renderDocsCard(); renderKanbanBoard(); renderFarmasiSection(); renderLeaderboard(); renderLogbook();
+            const lbBadge = document.getElementById('badge-total-logbook'); if (lbBadge) lbBadge.textContent = (appState.logbook || []).length;
             safeCreateIcons();
         }
         window.switchMainTab = function(tabName) {
-            ['ringkasan', 'bsc', 'tugas', 'komunikasi', 'jadwal_checkin', 'dokumen', 'farmasi', 'leaderboard'].forEach(v => {
+            ['ringkasan', 'bsc', 'tugas', 'komunikasi', 'jadwal_checkin', 'dokumen', 'farmasi', 'leaderboard', 'logbook'].forEach(v => {
                 const el = document.getElementById('view-' + v);
                 const btn = document.getElementById('tab-btn-' + v);
                 if (!el || !btn) return;
@@ -1975,6 +2137,138 @@
         window.toggleFullscreen = () => {
             if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
             else document.exitFullscreen().catch(() => {});
+        };
+
+        function getLogbookStatusBadge(status) {
+            if (status === 'Selesai') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            if (status === 'Follow-up') return 'bg-amber-100 text-amber-900 border-amber-200';
+            return 'bg-rose-100 text-rose-800 border-rose-200';
+        }
+        window.renderLogbook = function() {
+            const list = Array.isArray(appState.logbook) ? appState.logbook : [];
+            const today = getTodayIsoDate();
+            const q = (document.getElementById('logbook-search')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('logbook-filter-category')?.value || 'ALL';
+            const st = document.getElementById('logbook-filter-status')?.value || 'ALL';
+            const dt = document.getElementById('logbook-filter-date')?.value || '';
+
+            const kpiTotal = document.getElementById('logbook-kpi-total');
+            const kpiToday = document.getElementById('logbook-kpi-today');
+            const kpiOpen = document.getElementById('logbook-kpi-open');
+            const kpiDone = document.getElementById('logbook-kpi-done');
+            if (kpiTotal) kpiTotal.textContent = String(list.length);
+            if (kpiToday) kpiToday.textContent = String(list.filter(x => x.date === today).length);
+            if (kpiOpen) kpiOpen.textContent = String(list.filter(x => x.status !== 'Selesai').length);
+            if (kpiDone) kpiDone.textContent = String(list.filter(x => x.status === 'Selesai').length);
+
+            const filtered = [...list]
+                .filter(item => {
+                    if (cat !== 'ALL' && item.category !== cat) return false;
+                    if (st !== 'ALL' && item.status !== st) return false;
+                    if (dt && item.date !== dt) return false;
+                    if (q) {
+                        const hay = `${item.title || ''} ${item.notes || ''} ${item.followup || ''} ${item.pic || ''} ${item.category || ''}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            const tbody = document.getElementById('logbook-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = filtered.length ? filtered.map(item => `
+                <tr class="hover:bg-slate-50/80 align-top">
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <div class="font-extrabold text-slate-900">${escapeHtml(item.date || '-')}</div>
+                        <div class="text-[10px] text-slate-500">${escapeHtml(item.shift || '')}</div>
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-sky-50 text-[#003d79] border border-sky-200">${escapeHtml(item.category || 'Operasional Harian')}</span>
+                    </td>
+                    <td class="py-3 px-4 max-w-md">
+                        <div class="font-extrabold text-slate-900">${escapeHtml(item.title || '')}</div>
+                        ${item.notes ? `<p class="text-[11px] text-slate-600 mt-0.5 whitespace-pre-line">${escapeHtml(item.notes)}</p>` : ''}
+                        ${item.followup ? `<p class="text-[10px] font-semibold text-[#f97316] mt-1">Tindak lanjut: ${escapeHtml(item.followup)}</p>` : ''}
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap font-semibold text-slate-700">${escapeHtml(item.pic || '-')}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getLogbookStatusBadge(item.status)}">${escapeHtml(item.status || 'Open')}</span>
+                    </td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button type="button" onclick="openLogbookModal('${escapeHtml(item.id)}')" class="p-1.5 rounded-lg text-slate-500 hover:text-[#003d79] hover:bg-slate-100 cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        ${canDelete() ? `<button type="button" onclick="deleteLogbook('${escapeHtml(item.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada catatan logbook sesuai filter.</td></tr>`;
+            safeCreateIcons();
+        };
+        window.openLogbookModal = function(id = null) {
+            const existing = id ? (appState.logbook || []).find(x => x.id === id) : null;
+            const picSelect = document.getElementById('lb-pic');
+            picSelect.innerHTML = appState.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
+            document.getElementById('logbook-modal-heading').textContent = existing ? 'Edit Catatan Logbook' : 'Tambah Catatan Logbook';
+            document.getElementById('logbook-edit-id').value = existing?.id || '';
+            document.getElementById('lb-date').value = existing?.date || getTodayIsoDate();
+            document.getElementById('lb-shift').value = existing?.shift || 'Pagi (08:00-12:00)';
+            document.getElementById('lb-category').value = existing?.category || 'Operasional Harian';
+            document.getElementById('lb-pic').value = existing?.pic || getActiveUser().name;
+            document.getElementById('lb-status').value = existing?.status || 'Selesai';
+            document.getElementById('lb-title').value = existing?.title || '';
+            document.getElementById('lb-notes').value = existing?.notes || '';
+            document.getElementById('lb-followup').value = existing?.followup || '';
+            document.getElementById('btn-delete-logbook').classList.toggle('hidden', !(existing && canDelete()));
+            document.getElementById('modal-logbook').classList.remove('hidden');
+            safeCreateIcons();
+        };
+        window.handleSaveLogbook = async function(e) {
+            e.preventDefault();
+            const title = (document.getElementById('lb-title')?.value || '').trim();
+            if (!title) { showToast('Judul aktivitas wajib diisi.'); return; }
+            const existingId = document.getElementById('logbook-edit-id').value;
+            const id = existingId || ('LB-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            const existing = existingId ? (appState.logbook || []).find(x => x.id === existingId) : null;
+            await dbSaveDoc('logbook', id, {
+                date: document.getElementById('lb-date').value || getTodayIsoDate(),
+                shift: document.getElementById('lb-shift').value,
+                category: document.getElementById('lb-category').value,
+                pic: document.getElementById('lb-pic').value || getActiveUser().name,
+                status: document.getElementById('lb-status').value,
+                title,
+                notes: (document.getElementById('lb-notes')?.value || '').trim(),
+                followup: (document.getElementById('lb-followup')?.value || '').trim(),
+                createdAt: existing?.createdAt || Date.now(),
+                updatedAt: Date.now()
+            });
+            closeModal('modal-logbook');
+            renderLogbook();
+            const lbBadge = document.getElementById('badge-total-logbook');
+            if (lbBadge) lbBadge.textContent = String((appState.logbook || []).length);
+            showToast('Catatan logbook tersimpan!');
+        };
+        window.deleteLogbook = async function(id) {
+            await dbRemoveDoc('logbook', id);
+            renderLogbook();
+            showToast('Catatan logbook dihapus.');
+        };
+        window.deleteLogbookFromModal = async function() {
+            const id = document.getElementById('logbook-edit-id').value;
+            if (!id) return;
+            await dbRemoveDoc('logbook', id);
+            closeModal('modal-logbook');
+            renderLogbook();
+            showToast('Catatan logbook dihapus.');
+        };
+        window.exportLogbookCSV = function() {
+            const list = Array.isArray(appState.logbook) ? appState.logbook : [];
+            const rows = [['id', 'date', 'shift', 'category', 'pic', 'status', 'title', 'notes', 'followup']];
+            list.forEach(item => rows.push([item.id, item.date, item.shift, item.category, item.pic, item.status, item.title, item.notes, item.followup]));
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('
+');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'logbook_kftd_sorong.csv';
+            a.click();
+            showToast('CSV Logbook diunduh!');
         };
 
         window.onload = () => {
