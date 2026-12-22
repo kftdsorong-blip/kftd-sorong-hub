@@ -32,7 +32,10 @@
             text-align: left;
         }
         .cal-day:hover { border-color: #003d79; box-shadow: 0 4px 12px rgba(0, 61, 121, 0.08); transform: translateY(-1px); }
-        .cal-day.is-selected { border: 2px solid #003d79; background: #eff6ff; box-shadow: 0 0 0 2px rgba(0, 61, 121, 0.12); }
+        .cal-day.st-red { background: #fff1f2; border-color: #fda4af; }
+        .cal-day.st-yellow { background: #fffbeb; border-color: #fcd34d; }
+        .cal-day.st-green { background: #ecfdf5; border-color: #6ee7b7; }
+        .cal-day.is-selected { border: 2px solid #003d79; box-shadow: 0 0 0 2px rgba(0, 61, 121, 0.14); }
         .cal-day.is-empty { background: #f8fafc; border-style: dashed; border-color: #e2e8f0; cursor: default; }
         .cal-day.is-empty:hover { transform: none; box-shadow: none; }
         @media print {
@@ -203,7 +206,7 @@
                 </div>
             </div>
 
-            <!-- FILTER -->
+            <!-- FILTER & LEGENDA WARNA -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
                 <div class="flex flex-wrap items-center gap-2">
                     <select id="filter-period" onchange="renderMatrix()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
@@ -226,10 +229,10 @@
                     <select id="filter-pic" onchange="renderMatrix()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"></select>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-600">
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Selesai</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Belum</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Proses</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>Belum</span>
-                    <span class="text-[#003d79]">Sab: Mingguan • 25: Bulanan</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Selesai</span>
+                    <span class="text-[#003d79]">Sab: Mingguan • 25: Bulanan • Jan 2027: Jadwal BM</span>
                 </div>
             </div>
 
@@ -450,6 +453,7 @@
             measurementId: "G-CL24DLDBV8"
         };
 
+        // Ganti PIN sebelum pemakaian permanen
         const USERS = [
             { name: 'Ihsan (BM)', code: 'IH', role: 'BM', pin: '9999' },
             { name: 'Wardah (KTU)', code: 'IW', role: 'STAFF', pin: '1234' },
@@ -478,14 +482,66 @@
             { id: 'MO-03', pillar: 'Keuangan', period: 'Bulanan', pic: 'Wardah (KTU)', isBM: false, title: 'Closing TU, BOP vs anggaran & efisiensi biaya' }
         ];
 
-        const LOCAL_KEY = 'kftd_sorong_hub_workspace_v2';
+        const BM_JAN_TASKS = [
+            { id: 'BM-JKT-FIN', pillar: 'Keuangan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Koordinasi Kantor Pusat & review Keuangan' },
+            { id: 'BM-LOG', pillar: 'Logistik', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Monitoring Logistik & kesiapsiagaan cabang' },
+            { id: 'BM-SPV', pillar: 'SDM', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Briefing / koordinasi All SPV' },
+            { id: 'BM-VISIT', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Kunjungan Customer / outlet utama' },
+            { id: 'BM-P3-1', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Review & koordinasi Principal P3 (1)' },
+            { id: 'BM-P3-2', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Review & koordinasi Principal P3 (2)' },
+            { id: 'BM-P3-3', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Review & koordinasi Principal P3 (3)' },
+            { id: 'BM-P3-4', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Review & koordinasi Principal P3 (4)' },
+            { id: 'BM-KF-GRP', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Koordinasi Principal KF Group' },
+            { id: 'BM-REG', pillar: 'Logistik', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Penanganan Regulatory Issue' },
+            { id: 'BM-ALL-STAFF', pillar: 'SDM', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Townhall / koordinasi All Karyawan' },
+            { id: 'BM-COACH', pillar: 'SDM', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Coaching / Mentoring tim' },
+            { id: 'BM-ASSET', pillar: 'Aset', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Review Aset cabang' },
+            { id: 'BM-P-FOLLOW', pillar: 'Penjualan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Follow-up Principal' },
+            { id: 'BM-CLOSE-TU', pillar: 'Keuangan', period: 'Bulanan', pic: 'Ihsan (BM)', isBM: true, title: 'Closing TU' },
+            { id: 'BM-FIN', pillar: 'Keuangan', period: 'Harian', pic: 'Ihsan (BM)', isBM: true, title: 'Review Keuangan cabang' },
+            { id: 'BM-CLOSE-COL', pillar: 'Keuangan', period: 'Bulanan', pic: 'Ihsan (BM)', isBM: true, title: 'Closing Collection' },
+            { id: 'BM-CLOSE-SLS', pillar: 'Penjualan', period: 'Bulanan', pic: 'Ihsan (BM)', isBM: true, title: 'Closing Sales' },
+            { id: 'BM-EVAL-SAT', pillar: 'Penjualan', period: 'Mingguan', pic: 'Ihsan (BM)', isBM: true, title: 'Evaluasi Sales, TU & Logistik (supervisi Kacab)' }
+        ];
+
+        const MONTHLY_BM_SCHEDULE_2027_01 = {
+            1:  ['BM-JKT-FIN', 'BM-P3-2', 'BM-CLOSE-TU'],
+            2:  ['BM-LOG', 'BM-P3-1'],
+            4:  ['BM-SPV', 'BM-LOG'],
+            5:  ['BM-P3-3', 'BM-KF-GRP'],
+            6:  ['BM-JKT-FIN', 'BM-P3-4'],
+            7:  ['BM-LOG', 'BM-VISIT', 'BM-ALL-STAFF'],
+            8:  ['BM-VISIT', 'BM-REG'],
+            9:  ['BM-EVAL-SAT'],
+            11: ['BM-SPV', 'BM-LOG'],
+            12: ['BM-VISIT'],
+            13: ['BM-JKT-FIN', 'BM-COACH', 'BM-ASSET'],
+            14: ['BM-LOG', 'BM-VISIT', 'BM-P-FOLLOW'],
+            15: ['BM-VISIT'],
+            16: ['BM-EVAL-SAT'],
+            18: ['BM-SPV', 'BM-LOG'],
+            19: ['BM-VISIT'],
+            20: ['BM-JKT-FIN', 'BM-COACH'],
+            21: ['BM-LOG'],
+            22: ['BM-VISIT'],
+            23: ['BM-EVAL-SAT'],
+            25: ['BM-SPV', 'BM-LOG'],
+            26: ['BM-VISIT', 'BM-P-FOLLOW'],
+            27: ['BM-FIN', 'BM-CLOSE-COL'],
+            28: ['BM-LOG'],
+            29: ['BM-VISIT', 'BM-CLOSE-SLS'],
+            30: ['BM-EVAL-SAT']
+        };
+
+        const BM_JAN_TASK_IDS = new Set(BM_JAN_TASKS.map(t => t.id));
+        const LOCAL_KEY = 'kftd_sorong_hub_workspace_v4';
         const SESSION_KEY = 'kftd_sorong_session_v1';
 
         let db = null, activeUser = null, selectedDay = new Date().getDate();
         let modalCtx = { taskId: '', dateKey: '', status: 'todo' };
         let unsubs = [];
         let state = {
-            tasks: [...DEFAULT_TASKS],
+            tasks: [...DEFAULT_TASKS, ...BM_JAN_TASKS],
             kpis: [...DEFAULT_KPIS],
             logs: {},
             chats: [],
@@ -506,11 +562,24 @@
         const dateKey = d => `${getMonth()}-${String(d).padStart(2, '0')}`;
         const getLog = (taskId, dk) => state.logs[`${taskId}__${dk}`] || { status: 'todo', note: '' };
 
-        // Jadwal: Mingguan hanya hari Sabtu (6), Bulanan hanya tanggal 25
+        function mergeDefaultTasks(list) {
+            const map = new Map();
+            [...DEFAULT_TASKS, ...BM_JAN_TASKS].forEach(t => map.set(t.id, t));
+            (list || []).forEach(t => { if (t && t.id) map.set(t.id, t); });
+            return Array.from(map.values());
+        }
+
+        // Jadwal: Januari 2027 pakai kalender BM; selain itu Mingguan = Sabtu (6), Bulanan = tanggal 25
         function isTaskScheduledOnDay(task, ym, day) {
             const [y, m] = ym.split('-').map(Number);
             const daysInMonth = new Date(y, m, 0).getDate();
             if (day > daysInMonth) return false;
+
+            if (ym === '2027-01' && BM_JAN_TASK_IDS.has(task.id)) {
+                return (MONTHLY_BM_SCHEDULE_2027_01[day] || []).includes(task.id);
+            }
+            if (BM_JAN_TASK_IDS.has(task.id)) return false;
+
             const dt = new Date(y, m - 1, day);
             if (task.period === 'Mingguan') return dt.getDay() === 6;
             if (task.period === 'Bulanan') return day === 25;
@@ -518,7 +587,14 @@
         }
 
         function loadLocal() {
-            try { const r = localStorage.getItem(LOCAL_KEY); if (r) Object.assign(state, JSON.parse(r)); } catch (e) {}
+            try {
+                const r = localStorage.getItem(LOCAL_KEY);
+                if (r) {
+                    const parsed = JSON.parse(r);
+                    Object.assign(state, parsed);
+                    state.tasks = mergeDefaultTasks(parsed.tasks);
+                }
+            } catch (e) {}
         }
         function saveLocal() { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
 
@@ -560,7 +636,7 @@
                 saveLocal();
                 renderAll();
             }));
-            bind(collection(db, 'logbooks', 'shared', 'tasks'), list => { if (list.length) state.tasks = list; });
+            bind(collection(db, 'logbooks', 'shared', 'tasks'), list => { state.tasks = mergeDefaultTasks(list); });
             bind(collection(db, 'logbooks', ym, 'kpis'), list => { if (list.length) state.kpis = list; });
             bind(query(collection(db, 'hub_chats'), orderBy('createdAt', 'desc'), limit(100)), list => { state.chats = list.reverse(); });
             bind(query(collection(db, 'hub_announcements'), orderBy('createdAt', 'desc'), limit(50)), list => { state.announcements = list; });
@@ -791,16 +867,24 @@
                 const isSelected = d === selectedDay;
                 const isToday = isCurrentMonth && d === today.getDate();
 
-                const dotColor = dayTasks.length === 0
-                    ? 'bg-slate-200'
+                const statusClass = dayTasks.length === 0
+                    ? ''
                     : doneCount === dayTasks.length
-                        ? 'bg-emerald-500'
+                        ? 'st-green'
                         : (doneCount > 0 || progCount > 0)
-                            ? 'bg-amber-400'
-                            : 'bg-slate-300';
+                            ? 'st-yellow'
+                            : 'st-red';
+
+                const dotColor = dayTasks.length === 0
+                    ? 'bg-slate-300'
+                    : doneCount === dayTasks.length
+                        ? 'bg-emerald-600'
+                        : (doneCount > 0 || progCount > 0)
+                            ? 'bg-amber-500'
+                            : 'bg-rose-600';
 
                 cells += `
-                    <button type="button" onclick="selectCalendarDay(${d})" class="cal-day ${isSelected ? 'is-selected' : ''}">
+                    <button type="button" onclick="selectCalendarDay(${d})" class="cal-day ${statusClass} ${isSelected ? 'is-selected' : ''}">
                         <div class="flex items-center justify-between gap-1 w-full">
                             <span class="text-xs font-extrabold ${isToday ? 'bg-[#f97316] text-white w-6 h-6 rounded-full inline-flex items-center justify-center' : 'text-slate-800'}">${d}</span>
                             <div class="flex items-center gap-0.5">
@@ -809,7 +893,7 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-1 w-full mt-2">
-                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700">
                                 <span class="w-2 h-2 rounded-full ${dotColor}"></span>${doneCount}/${dayTasks.length}
                             </span>
                             ${hasNote ? '<span class="w-1.5 h-1.5 rounded-full bg-[#f97316]" title="Ada catatan"></span>' : ''}
@@ -843,7 +927,7 @@
                     ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                     : log.status === 'progress'
                         ? 'bg-amber-100 text-amber-800 border-amber-200'
-                        : 'bg-slate-100 text-slate-600 border-slate-200';
+                        : 'bg-rose-100 text-rose-800 border-rose-200';
                 const label = log.status === 'done' ? '✓ Selesai' : log.status === 'progress' ? '~ Proses' : '· Belum';
                 return `
                     <div class="border border-slate-200 rounded-xl p-3 space-y-2 hover:border-slate-300">
@@ -985,7 +1069,7 @@
             if (!t) return;
             const dayNum = Number(dk.split('-')[2]);
             if (!isTaskScheduledOnDay(t, getMonth(), dayNum)) {
-                return showToast(`Tugas ${t.period} hanya dijadwalkan pada ${t.period === 'Mingguan' ? 'hari Sabtu' : 'tanggal 25'}.`);
+                return showToast(`Tugas ${t.period} tidak terjadwal pada tanggal ini.`);
             }
             const log = getLog(taskId, dk);
             modalCtx = { taskId, dateKey: dk, status: log.status };
@@ -998,7 +1082,7 @@
         };
         window.selectCellStatus = st => {
             modalCtx.status = st;
-            const map = { done: 'bg-emerald-100 text-emerald-800 border-emerald-500', progress: 'bg-amber-100 text-amber-800 border-amber-500', todo: 'bg-slate-100 text-slate-700 border-slate-400' };
+            const map = { done: 'bg-emerald-100 text-emerald-800 border-emerald-500', progress: 'bg-amber-100 text-amber-800 border-amber-500', todo: 'bg-rose-100 text-rose-800 border-rose-500' };
             ['done', 'progress', 'todo'].forEach(k => {
                 document.getElementById(`btn-st-${k}`).className = k === st ? `py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${map[k]}` : `py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500 cursor-pointer`;
             });
