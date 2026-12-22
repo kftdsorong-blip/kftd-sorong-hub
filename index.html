@@ -898,14 +898,22 @@
             showToast('Item Log-Book dihapus & dicatat di Audit Log.');
         };
         window.exportLogbookCSV = () => {
-            const ym = getLbMonth(), header = ['ID', 'Pilar', 'Periode', 'PIC', 'Tugas', ...Array.from({ length: 31 }, (_, i) => `Tgl_${i + 1}`)];
-            const rows = (appState.lbTasks || []).map(t => [t.id, t.pillar, t.period, t.pic, t.title, ...Array.from({ length: 31 }, (_, i) => !isLbTaskScheduledOnDay(t, ym, i + 1) ? 'OFF' : getLbLog(t.id, lbDateKey(i + 1)).status)]);
-            const csv = [header, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('
-');
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `logbook_kftd_sorong_${ym}.csv`; a.click();
-            showToast('CSV Log-Book diunduh!');
-        };
+  const ym = getLbMonth();
+  const header = ['ID', 'Pilar', 'Periode', 'PIC', 'Tugas', ...Array.from({ length: 31 }, (_, i) => `Tgl_${i + 1}`)];
+  const rows = (appState.lbTasks || []).map(t => [
+    t.id, t.pillar, t.period, t.pic, t.title,
+    ...Array.from({ length: 31 }, (_, i) => t.days?.[i] ?? '')
+  ]);
+  const csv = [header, ...rows]
+    .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+    .join('\n');
 
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `logbook-${ym}.csv`;
+  a.click();
+  showToast('CSV Log-Book diunduh!');
+};
         // BSC, KANBAN, CHAT, DLL.
         window.setBscPeriod = function(period) {
             bscPeriod = period;
