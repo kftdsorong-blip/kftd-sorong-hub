@@ -3,116 +3,465 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitoring Kinerja — KTU, Inkaso, Fakturis & Logistik</title>
+  <title>Dashboard Kinerja Harian — KFTD Sorong</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --accent:#38bdf8; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; align-items: center; }
-    select, button { background: var(--card); color: var(--text); border: 1px solid #334155; padding: 8px 12px; border-radius: 8px; }
-    button { background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer; border: none; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid #334155; }
-    .label { font-size: 12px; color: var(--muted); }
-    .val { font-size: 26px; font-weight: 700; margin-top: 6px; }
-    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid #334155; text-align: left; font-size: 13px; }
-    th { background: #0b1220; color: var(--muted); }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .ok { background: rgba(22,163,74,.2); color: #4ade80; }
-    .warn { background: rgba(217,119,6,.2); color: #fbbf24; }
-    .bad { background: rgba(220,38,38,.2); color: #f87171; }
+    :root {
+      --bg: #0b1220;
+      --panel: #111b2e;
+      --panel-2: #17243d;
+      --border: #263859;
+      --text: #e6edf7;
+      --muted: #8fa3c2;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 24px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    header small { color: var(--muted); display: block; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select, input, textarea {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #061322; border: none; }
+    .container { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }
+    .filters {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card .lbl { font-size: 12px; color: var(--muted); }
+    .card .val { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; background: var(--panel-2); }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); cursor: pointer; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .b-ok { background: rgba(34,197,94,.16); color: #4ade80; }
+    .b-warn { background: rgba(245,158,11,.16); color: #fbbf24; }
+    .b-bad { background: rgba(239,68,68,.16); color: #f87171; }
+    .role-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--accent); font-weight: 600;
+    }
+    .progress { height: 7px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .progress > div { height: 100%; background: var(--accent); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 620px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; max-height: 90vh; overflow-y: auto;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
-  <h2>Dashboard Monitoring Kinerja Operasional</h2>
-  <div class="toolbar">
-    <select id="roleFilter">
-      <option value="ALL">Semua Divisi</option>
-      <option value="KTU">KTU</option>
-      <option value="INKASO">Inkaso</option>
-      <option value="FAKTURIS">Fakturis</option>
-      <option value="LOGISTIK">Logistik</option>
-    </select>
-    <select id="picFilter"><option value="ALL">Semua Karyawan</option></select>
-    <input type="month" id="periodFilter" value="2026-12" />
-    <button id="reloadBtn">Muat Ulang</button>
+  <header>
+    <div>
+      <h1>Dashboard Pemantauan Kinerja Harian Karyawan</h1>
+      <small>Cakupan: BM · KTU · Kasir · Inkaso · Collection · Logistic · Fakturis</small>
+    </div>
+    <div class="actions">
+      <input type="date" id="dateFilter" />
+      <button class="primary" id="btnOpenForm">+ Input Log Harian</button>
+      <button id="btnExportCsv">Export CSV</button>
+      <button id="btnResetDemo">Reset Demo</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="filters">
+      <select id="roleFilter">
+        <option value="ALL">Semua Jabatan (7 Peran)</option>
+        <option value="BM">BM (Branch Manager)</option>
+        <option value="KTU">KTU</option>
+        <option value="Kasir">Kasir</option>
+        <option value="Inkaso">Inkaso</option>
+        <option value="Collection">Collection</option>
+        <option value="Logistic">Logistic</option>
+        <option value="Fakturis">Fakturis</option>
+      </select>
+      <select id="statusFilter">
+        <option value="ALL">Semua Status</option>
+        <option value="Aman">Aman (&ge; 85)</option>
+        <option value="Waspada">Waspada (75–84)</option>
+        <option value="Kendala">Kendala / Coaching (&lt; 75)</option>
+      </select>
+      <select id="issueFilter">
+        <option value="ALL">Semua Kendala</option>
+        <option value="OPEN">Kendala Terbuka (OPEN)</option>
+        <option value="NONE">Tanpa Kendala</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="Cari nama / target / kendala..." />
+    </div>
+
+    <div class="kpis" id="kpiCards"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>Skor Rata-rata per Jabatan</strong>
+          <small style="color:var(--muted)">Target: 85</small>
+        </div>
+        <canvas id="roleChart" height="210"></canvas>
+      </div>
+      <div class="card">
+        <strong style="display:block;margin-bottom:10px;">Ringkasan Fokus Harian per Peran</strong>
+        <div id="roleChecklist" style="display:grid;gap:8px;font-size:13px;"></div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Log &amp; Pencapaian Harian Karyawan</strong>
+        <small style="color:var(--muted)">Klik baris untuk detail &amp; update status kendala</small>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Karyawan</th>
+            <th>Jabatan</th>
+            <th>Target Harian</th>
+            <th>Capaian</th>
+            <th>Skor</th>
+            <th>Kendala</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="dataTable"></tbody>
+      </table>
+    </div>
   </div>
 
-  <div class="grid" id="summaryCards"></div>
+  <!-- Modal Input Log -->
+  <div class="modal-backdrop" id="formModal">
+    <div class="modal">
+      <h3 style="margin:0;">Input Log Harian Karyawan</h3>
+      <div class="form-grid">
+        <div>
+          <label>Nama Karyawan</label>
+          <input id="fName" placeholder="Contoh: Andi" />
+        </div>
+        <div>
+          <label>Jabatan</label>
+          <select id="fRole">
+            <option>BM</option><option>KTU</option><option>Kasir</option>
+            <option>Inkaso</option><option>Collection</option><option>Logistic</option><option>Fakturis</option>
+          </select>
+        </div>
+        <div>
+          <label>Tanggal</label>
+          <input type="date" id="fDate" />
+        </div>
+        <div>
+          <label>Skor Harian (0–100)</label>
+          <input type="number" id="fScore" min="0" max="100" value="85" />
+        </div>
+        <div>
+          <label>Target Harian</label>
+          <input id="fTarget" placeholder="Contoh: 100% setoran & closing" />
+        </div>
+        <div>
+          <label>Capaian Aktual</label>
+          <input id="fActual" placeholder="Contoh: 95% / 19 dari 20 DO" />
+        </div>
+        <div>
+          <label>Kode Kendala</label>
+          <select id="fIssueCode">
+            <option value="NONE">NONE (Tidak ada)</option>
+            <option value="PENDING_APPROVAL">PENDING_APPROVAL</option>
+            <option value="SELISIH_KAS">SELISIH_KAS</option>
+            <option value="GIRO_MUNDUR">GIRO_MUNDUR</option>
+            <option value="AGING_MACET">AGING_MACET</option>
+            <option value="RUTE_ARMADA">RUTE_ARMADA</option>
+            <option value="REVISI_FAKTUR">REVISI_FAKTUR</option>
+          </select>
+        </div>
+        <div>
+          <label>Status Kendala</label>
+          <select id="fIssueState">
+            <option value="NONE">NONE</option>
+            <option value="OPEN">OPEN</option>
+            <option value="RESOLVED">RESOLVED</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Catatan / Rencana Tindak Lanjut</label>
+          <textarea id="fNote" rows="2" placeholder="Ringkas kendala & PIC tindak lanjut..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelForm">Batal</button>
+        <button class="primary" id="btnSaveForm">Simpan Log</button>
+      </div>
+    </div>
+  </div>
 
-  <div class="card" style="padding:0; overflow-x:auto;">
-    <table>
-      <thead>
-        <tr>
-          <th>Karyawan</th><th>Role</th><th>Skor Bulanan</th><th>Disiplin Harian</th>
-          <th>Status</th><th>Kendala Dominan</th><th>Catatan / Tindak Lanjut</th>
-        </tr>
-      </thead>
-      <tbody id="kpiTable"></tbody>
-    </table>
+  <!-- Modal Detail -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal" id="detailContent"></div>
   </div>
 
   <script>
-    const SAMPLE_DATA = [
-      { pic: "Rina", role: "KTU", monthlyScore: 93, dailyScore: 95, issue: "MENUNGGU_PUSAT", note: "1 approval lintas cabang menunggu validasi" },
-      { pic: "Budi", role: "INKASO", monthlyScore: 81, dailyScore: 84, issue: "GIRO_MUNDUR", note: "3 outlet minta perpanjangan jatuh tempo" },
-      { pic: "Sari", role: "FAKTURIS", monthlyScore: 96, dailyScore: 92, issue: "NONE", note: "Backlog akhir shift 0" },
-      { pic: "Dedi", role: "LOGISTIK", monthlyScore: 72, dailyScore: 78, issue: "RUTE_MACET", note: "2 DO tertunda; validasi eksternal perlu cek KTU" }
+    const ROLES = ["BM", "KTU", "Kasir", "Inkaso", "Collection", "Logistic", "Fakturis"];
+    const ROLE_FOCUS = {
+      BM: "Review GAP sales, eskalasi piutang besar, persetujuan diskon & coaching tim",
+      KTU: "Closing harian, rekonsiliasi bank/kas, kepatuhan SOP & approval dokumen",
+      Kasir: "Kecocokan kas fisik vs POS/sistem, setoran tepat waktu, bukti transaksi",
+      Inkaso: "Realisasi tagihan jatuh tempo, kunjungan rute, konfirmasi giro/transfer",
+      Collection: "Penanganan aging >30/60/90 hari, restrukturisasi janji bayar, eskalasi macet",
+      Logistic: "OTIF pengiriman, akurasi picking/packing, POD & kendala armada/rute",
+      Fakturis: "Lead time SO ke faktur, akurasi harga/SKU, minim revisi & backlog 0"
+    };
+
+    const STORAGE_KEY = "kftd_daily_kpi_v1";
+    const TODAY = "2026-12-23";
+
+    const DEMO_DATA = [
+      { id: 1, date: TODAY, name: "Hendra", role: "BM", target: "Review GAP & 5 eskalasi", actual: "5/5 tuntas", score: 91, issueCode: "NONE", issueState: "NONE", note: "Koordinasi target akhir tahun berjalan." },
+      { id: 2, date: TODAY, name: "Rina", role: "KTU", target: "Closing & approval <17:00", actual: "1 approval pending", score: 88, issueCode: "PENDING_APPROVAL", issueState: "OPEN", note: "Menunggu konfirmasi pusat." },
+      { id: 3, date: TODAY, name: "Nadia", role: "Kasir", target: "Setoran & rekonsiliasi 100%", actual: "Selisih Rp0", score: 96, issueCode: "NONE", issueState: "NONE", note: "Bukti QRIS & tunai lengkap." },
+      { id: 4, date: TODAY, name: "Budi", role: "Inkaso", target: "Tagih 25 outlet jatuh tempo", actual: "19/25 tertagih", score: 80, issueCode: "GIRO_MUNDUR", issueState: "OPEN", note: "3 outlet minta mundur 5 hari." },
+      { id: 5, date: TODAY, name: "Taufik", role: "Collection", target: "Follow-up 15 akun >60 hari", actual: "10/15 janji bayar", score: 74, issueCode: "AGING_MACET", issueState: "OPEN", note: "Perlu surat peringatan tahap 1." },
+      { id: 6, date: TODAY, name: "Dedi", role: "Logistic", target: "OTIF 18 DO", actual: "13/18 DO (2 tertunda)", score: 71, issueCode: "RUTE_ARMADA", issueState: "OPEN", note: "Hujan & antrean bongkar di rute selatan." },
+      { id: 7, date: TODAY, name: "Sari", role: "Fakturis", target: "Proses 60 SO, revisi <2%", actual: "62 SO, 0 revisi", score: 97, issueCode: "NONE", issueState: "NONE", note: "Backlog akhir shift 0." }
     ];
 
-    function badge(score) {
-      if (score >= 85) return '<span class="badge ok">Baik</span>';
-      if (score >= 75) return '<span class="badge warn">Waspada</span>';
-      return '<span class="badge bad">Perlu Coaching</span>';
+    let records = loadRecords();
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return structuredClone(DEMO_DATA);
+    }
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
-    function render(rows) {
+    function getStatus(score) {
+      if (score >= 85) return { label: "Aman", cls: "b-ok" };
+      if (score >= 75) return { label: "Waspada", cls: "b-warn" };
+      return { label: "Kendala", cls: "b-bad" };
+    }
+
+    function getFiltered() {
+      const date = document.getElementById("dateFilter").value;
       const role = document.getElementById("roleFilter").value;
-      const pic = document.getElementById("picFilter").value;
-      const filtered = rows.filter(r => (role === "ALL" || r.role === role) && (pic === "ALL" || r.pic === pic));
+      const status = document.getElementById("statusFilter").value;
+      const issue = document.getElementById("issueFilter").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      const avgMonthly = filtered.length ? (filtered.reduce((a,b)=>a+b.monthlyScore,0)/filtered.length).toFixed(1) : 0;
-      const avgDaily = filtered.length ? (filtered.reduce((a,b)=>a+b.dailyScore,0)/filtered.length).toFixed(1) : 0;
-      const alerts = filtered.filter(r => r.issue && r.issue !== "NONE").length;
+      return records.filter(r => {
+        if (date && r.date !== date) return false;
+        if (role !== "ALL" && r.role !== role) return false;
+        const st = getStatus(r.score).label;
+        if (status !== "ALL" && st !== status) return false;
+        if (issue === "OPEN" && r.issueState !== "OPEN") return false;
+        if (issue === "NONE" && r.issueState === "OPEN") return false;
+        if (q) {
+          const hay = `${r.name} ${r.role} ${r.target} ${r.actual} ${r.issueCode} ${r.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
 
-      document.getElementById("summaryCards").innerHTML = `
-        <div class="card"><div class="label">Rata-rata Skor KPI</div><div class="val">${avgMonthly}</div></div>
-        <div class="card"><div class="label">Disiplin Harian</div><div class="val">${avgDaily}</div></div>
-        <div class="card"><div class="label">Karyawan Terpantau</div><div class="val">${filtered.length}</div></div>
-        <div class="card"><div class="label">Log Kendala Aktif</div><div class="val">${alerts}</div></div>
+    function render() {
+      const rows = getFiltered();
+      const avg = rows.length ? (rows.reduce((s, r) => s + Number(r.score), 0) / rows.length).toFixed(1) : "0.0";
+      const openIssues = rows.filter(r => r.issueState === "OPEN").length;
+      const safeCount = rows.filter(r => r.score >= 85).length;
+
+      document.getElementById("kpiCards").innerHTML = `
+        <div class="card"><div class="lbl">Rata-rata Skor Harian</div><div class="val">${avg}</div><div class="sub">Target minimal 85.0</div></div>
+        <div class="card"><div class="lbl">Karyawan Terpantau</div><div class="val">${rows.length}</div><div class="sub">${safeCount} kategori Aman</div></div>
+        <div class="card"><div class="lbl">Kendala Terbuka (OPEN)</div><div class="val" style="color:${openIssues ? 'var(--bad)' : 'var(--ok)'}">${openIssues}</div><div class="sub">Butuh tindak lanjut hari ini</div></div>
+        <div class="card"><div class="lbl">Cakupan Peran</div><div class="val">${new Set(rows.map(r => r.role)).size} / 7</div><div class="sub">BM · KTU · Kasir · Inkaso · Collection · Logistic · Fakturis</div></div>
       `;
 
-      document.getElementById("kpiTable").innerHTML = filtered.map(r => `
-        <tr>
-          <td><strong>${r.pic}</strong></td><td>${r.role}</td><td>${r.monthlyScore}</td>
-          <td>${r.dailyScore}</td><td>${badge(r.monthlyScore)}</td><td>${r.issue}</td><td>${r.note}</td>
-        </tr>
-      `).join("");
+      document.getElementById("dataTable").innerHTML = rows.length ? rows.map(r => {
+        const st = getStatus(r.score);
+        return `
+          <tr onclick="openDetail(${r.id})">
+            <td><strong>${r.name}</strong></td>
+            <td><span class="role-pill">${r.role}</span></td>
+            <td>${r.target}</td>
+            <td>${r.actual}</td>
+            <td>
+              <strong>${r.score}</strong>
+              <div class="progress"><div style="width:${Math.min(100, r.score)}%"></div></div>
+            </td>
+            <td>${r.issueState === "OPEN" ? `<span class="badge b-bad">${r.issueCode}</span>` : `<span style="color:var(--muted)">${r.issueCode}</span>`}</td>
+            <td><span class="badge ${st.cls}">${st.label}</span></td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">Tidak ada data log untuk filter ini.</td></tr>`;
+
+      renderRoleChecklist(rows);
+      drawChart(rows);
     }
 
-    async function loadData() {
-      let rows = SAMPLE_DATA;
-      if (window.API_URL) {
-        try {
-          const period = document.getElementById("periodFilter").value;
-          const res = await fetch(`${window.API_URL}?period=${encodeURIComponent(period)}`);
-          const json = await res.json();
-          if (Array.isArray(json.rows)) rows = json.rows;
-        } catch (e) { console.warn("Fallback ke SAMPLE_DATA:", e); }
-      }
-      const picSelect = document.getElementById("picFilter");
-      const currentPic = picSelect.value;
-      picSelect.innerHTML = '<option value="ALL">Semua Karyawan</option>' +
-        [...new Set(rows.map(r => r.pic))].map(p => `<option value="${p}">${p}</option>`).join("");
-      picSelect.value = currentPic;
-      render(rows);
+    function renderRoleChecklist(rows) {
+      document.getElementById("roleChecklist").innerHTML = ROLES.map(role => {
+        const rRows = rows.filter(x => x.role === role);
+        const avg = rRows.length ? (rRows.reduce((a, b) => a + b.score, 0) / rRows.length).toFixed(0) : "-";
+        return `
+          <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--panel-2);border-radius:8px;">
+            <div><span class="role-pill">${role}</span> <span style="color:var(--muted);margin-left:6px;">${ROLE_FOCUS[role]}</span></div>
+            <strong style="white-space:nowrap;">${avg}</strong>
+          </div>
+        `;
+      }).join("");
     }
 
-    ["roleFilter","picFilter","reloadBtn"].forEach(id =>
-      document.getElementById(id).addEventListener(id === "reloadBtn" ? "click" : "change", loadData)
-    );
-    loadData();
+    function drawChart(rows) {
+      const canvas = document.getElementById("roleChart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width = canvas.clientWidth || 600;
+      const h = canvas.height = 210;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 36, padB = 34, padT = 16, padR = 16;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const barW = plotW / ROLES.length;
+
+      // Target line (85)
+      const targetY = padT + plotH * (1 - 85 / 100);
+      ctx.strokeStyle = "rgba(56,189,248,0.5)";
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(padL, targetY); ctx.lineTo(w - padR, targetY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ROLES.forEach((role, i) => {
+        const items = rows.filter(r => r.role === role);
+        const val = items.length ? items.reduce((s, x) => s + Number(x.score), 0) / items.length : 0;
+        const bh = (val / 100) * plotH;
+        const x = padL + i * barW + barW * 0.2;
+        const y = padT + plotH - bh;
+        const bw = barW * 0.6;
+
+        ctx.fillStyle = val >= 85 ? "#22c55e" : val >= 75 ? "#f59e0b" : "#ef4444";
+        ctx.fillRect(x, y, bw, bh);
+
+        ctx.fillStyle = "#e6edf7";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(items.length ? val.toFixed(0) : "-", x + bw / 2, y - 5);
+
+        ctx.fillStyle = "#8fa3c2";
+        ctx.fillText(role, x + bw / 2, h - 12);
+      });
+    }
+
+    window.openDetail = function(id) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      document.getElementById("detailContent").innerHTML = `
+        <h3 style="margin:0 0 8px;">${item.name} — <span class="role-pill">${item.role}</span></h3>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Tanggal: ${item.date} · Skor: <strong>${item.score}</strong></div>
+        <p style="margin:4px 0;"><strong>Target:</strong> ${item.target}</p>
+        <p style="margin:4px 0;"><strong>Capaian:</strong> ${item.actual}</p>
+        <p style="margin:4px 0;"><strong>Kendala:</strong> ${item.issueCode} (${item.issueState})</p>
+        <p style="margin:4px 0;"><strong>Catatan:</strong> ${item.note || "-"}</p>
+        <div class="modal-footer">
+          ${item.issueState === "OPEN" ? `<button class="primary" onclick="resolveIssue(${item.id})">Tandai Kendala Selesai</button>` : ""}
+          <button onclick="closeDetail()">Tutup</button>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    };
+
+    window.resolveIssue = function(id) {
+      const item = records.find(r => r.id === id);
+      if (item) { item.issueState = "RESOLVED"; saveRecords(); render(); }
+      closeDetail();
+    };
+    window.closeDetail = function() {
+      document.getElementById("detailModal").classList.remove("open");
+    };
+
+    document.getElementById("dateFilter").value = TODAY;
+    document.getElementById("fDate").value = TODAY;
+
+    document.getElementById("btnOpenForm").onclick = () => document.getElementById("formModal").classList.add("open");
+    document.getElementById("btnCancelForm").onclick = () => document.getElementById("formModal").classList.remove("open");
+    document.getElementById("btnSaveForm").onclick = () => {
+      const name = document.getElementById("fName").value.trim();
+      if (!name) return alert("Isi nama karyawan terlebih dahulu.");
+      records.unshift({
+        id: Date.now(),
+        date: document.getElementById("fDate").value || TODAY,
+        name,
+        role: document.getElementById("fRole").value,
+        target: document.getElementById("fTarget").value.trim() || "-",
+        actual: document.getElementById("fActual").value.trim() || "-",
+        score: Math.max(0, Math.min(100, Number(document.getElementById("fScore").value) || 0)),
+        issueCode: document.getElementById("fIssueCode").value,
+        issueState: document.getElementById("fIssueState").value,
+        note: document.getElementById("fNote").value.trim()
+      });
+      saveRecords();
+      document.getElementById("formModal").classList.remove("open");
+      render();
+    };
+
+    document.getElementById("btnExportCsv").onclick = () => {
+      const rows = getFiltered();
+      const header = ["Tanggal","Nama","Jabatan","Target","Capaian","Skor","Kode_Kendala","Status_Kendala","Catatan"];
+      const csv = [header.join(","), ...rows.map(r => [
+        r.date, r.name, r.role, r.target, r.actual, r.score, r.issueCode, r.issueState, r.note
+      ].map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `kinerja-harian-${document.getElementById("dateFilter").value || "all"}.csv`;
+      a.click();
+    };
+
+    document.getElementById("btnResetDemo").onclick = () => {
+      records = structuredClone(DEMO_DATA);
+      saveRecords();
+      render();
+    };
+
+    ["dateFilter", "roleFilter", "statusFilter", "issueFilter", "searchInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    window.addEventListener("resize", () => drawChart(getFiltered()));
+    render();
   </script>
 </body>
 </html>
